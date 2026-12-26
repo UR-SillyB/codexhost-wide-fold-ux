@@ -1456,7 +1456,7 @@ export function activate(api) {
       }
     }
 
-    quotaPopoverEl.append(header, list, buildAccentStrip(zh));
+    quotaPopoverEl.append(header, list);
     if (scrollTop) list.scrollTop = scrollTop;
     if (keepFocus) refreshBtn.focus({preventScroll:true});
   }
