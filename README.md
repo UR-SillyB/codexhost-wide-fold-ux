@@ -1,8 +1,26 @@
 # Wide Fold UX · CodexHost 阔折叠屏原生布局插件
 
-面向阔折叠屏与宽比例触控设备的 [CodexHost](https://github.com/BytePioneer-AI/codex-host) Web 界面增强插件（扩展 ID：`wide-fold-ux`，纯前端零后端）。
+面向阔折叠屏与宽比例触控设备的 [CodexHost](https://github.com/BytePioneer-AI/codex-host) Web 界面增强插件（扩展 ID：`wide-fold-ux`，纯前端零后端），已在 **小米 18 Fold（Xiaomi 18 Fold）** 完成外屏竖屏与内屏展开横屏实机测试与交互调优。
 
 默认 **自动识别** 模式仅在宽比例触控设备（如阔折叠屏外屏竖屏 / 内屏横屏 / 宽屏触控平板）启用，普通桌面电脑浏览器保持原样；也支持在插件设置中切换为「所有触控设备」或「始终生效」预览。
+
+---
+
+## 布局预览
+
+| 内屏展开横屏 · 48 px Duo 侧轨 | 上下文与实时统计浮层 | 外屏竖屏 · 暗色模式 |
+| :---: | :---: | :---: |
+| ![内屏展开横屏布局](assets/screen-inner-landscape.png) | ![上下文与实时统计浮层](assets/screen-stats-popover.png) | ![外屏竖屏暗色模式](assets/screen-outer-dark.png) |
+
+---
+
+## 实机测试说明
+
+本插件已在 **小米 18 Fold（Xiaomi 18 Fold）** 上完成多轮真实使用与专项验证：
+- **双形态切换**：外屏竖屏与内屏展开横屏之间折合切换、侧轨自动启停、模型/推理双栏面板折痕避让。
+- **高频触控手势**：左侧会话抽屉与右侧工具栏（预览 / 全屏）高频左右滑出、滑出后轻触防抖动误触发、与宿主手机端原生抽屉协同。
+- **输入法与排版**：聊天输入框多行草稿与软键盘同帧跟手、设置弹窗弹出输入法锁定可视区防闪烁、输入框居中无右侧白边。
+- **状态同步**：Duo 侧轨会话任务环与 CodexHost 会话标签页 1:1 同步、后台完成小蓝点点按清除、双环配额与实时上下文统计浮层。
 
 ---
 
@@ -64,7 +82,7 @@ npm test
 
 ## English Overview
 
-**Wide Fold UX** (`wide-fold-ux`) is a frontend-only CodexHost Web extension built for wide-foldable phones and touch tablets. In `auto` mode it activates only on wide-ratio touch screens and leaves desktop browsers untouched.
+**Wide Fold UX** (`wide-fold-ux`) is a frontend-only CodexHost Web extension built for wide-foldable phones and touch tablets, tested and tuned on **Xiaomi 18 Fold** across both outer portrait and inner unfolded landscape postures. In `auto` mode it activates only on wide-ratio touch screens and leaves desktop browsers untouched.
 
 - **48 px Duo Side Rail (left/right)**: Sidebar & persistent topbar toggle, 1-to-1 session-tab task rings (with tap-to-clear completion reminder dots and subtle active highlight), built-in dual-ring quota orbs, a bottom-section context/speed gauge popover, and mirrored composer actions.
 - **Bidirectional Drawer Swipes**: Pre-sized off-screen GPU overlay drawers for zero first-frame reflow, preview/fullscreen right-sidebar swipes, tap-jitter protection, and native CodexHost phone drawer coordination.

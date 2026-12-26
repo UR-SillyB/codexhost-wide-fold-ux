@@ -17,7 +17,7 @@ const sha256=b=>createHash("sha256").update(b).digest("hex");
 const index=fs.readFileSync(path.join(installed,".host-extension-generation.json"));
 const entries=JSON.parse(index);
 assert.equal(active.digest,sha256(index));
-assert.deepEqual(entries.map(row=>row[0]),[manifest.icon,"manifest.json",manifest.web.entry,manifest.web.style].sort());
+assert.deepEqual(entries.map(row=>row[0]),[manifest.icon,...(manifest.screenshots||[]),"manifest.json",manifest.web.entry,manifest.web.style].sort());
 for(const [rel,digest] of entries){
   const file=path.join(installed,rel);
   const bytes=fs.readFileSync(file);

@@ -18,6 +18,9 @@ const projectRoot = path.resolve(__dirname, "..");
 const EXTENSION_ID = "wide-fold-ux";
 const PACKAGE_FILES = [
   "assets/icon.png",
+  "assets/screen-inner-landscape.png",
+  "assets/screen-stats-popover.png",
+  "assets/screen-outer-dark.png",
   "manifest.json",
   "web/index.mjs",
   "web/style.css",
