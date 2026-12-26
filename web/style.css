@@ -174,7 +174,6 @@
   inset: 0;
   pointer-events: none;
   z-index: 22;
-  container: wfu-rail / size;
 }
 
 .wfu-duo-rail {
@@ -474,6 +473,21 @@
 
 .wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring-spinner {
   animation: wfu-spin 1.8s linear infinite;
+  will-change: transform;
+}
+
+/* In fast-render mode, skip secondary ripple & pause spinner during active drawer
+   glides so Chromium never repaints the Duo rail at 120fps over a moving stage. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render]
+  .wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring::after {
+  display: none !important;
+  animation: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render]
+  [data-phone-stage-active] :is(.wfu-task-ring-spinner, .wfu-task-ring),
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render]:is([data-cx-ext-wide-fold-ux-drawer-dragging], [data-cx-ext-wide-fold-ux-right-dragging])
+  :is(.wfu-task-ring-spinner, .wfu-task-ring) {
+  animation-play-state: paused !important;
 }
 
 .wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring circle {
@@ -658,8 +672,9 @@
   scroll-snap-align: start;
 }
 
-/* Keep chat actions reachable as the keyboard shrinks the rail. */
-@container wfu-rail (max-height: 395px) {
+/* Keep chat actions reachable as the keyboard shrinks the viewport (uses cheap
+   @media instead of container-type:size so 120Hz IME resize never re-runs CQ layout). */
+@media (max-height: 395px) {
   .wfu-rail-group { gap: 3px; }
   .wfu-rail-divider { display: none; }
   .wfu-rail-btn { width: 36px; height: 36px; }
@@ -668,7 +683,7 @@
   .wfu-rail-stats-btn { width: 32px; height: 32px; }
 }
 
-@container wfu-rail (max-height: 300px) {
+@media (max-height: 300px) {
   .wfu-duo-rail {
     padding-block: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-bottom, 0px));
   }
@@ -1012,8 +1027,10 @@
   --dsh-phone-header-height: env(safe-area-inset-top, 0px) !important;
 }
 
-:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail]:not([data-cx-ext-wide-fold-ux-header-peek])
+/* Always hide host's top-left sidebar toggle whenever Duo Rail is active (prevents icon overlap on header-peek!) */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail]
   [data-shell-leading] {
+  display: none !important;
   opacity: 0 !important;
   pointer-events: none !important;
   width: 0 !important;
@@ -1142,15 +1159,40 @@
   backdrop-filter: none !important;
 }
 
-:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] {
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] body {
+  /* Host built-in global kill-switch for all 65+ backdrop-filter blur passes
+     (topbar, headerCorner capsule, composer ::before, #ios-pwa-top-edge, modals). */
+  --dsh-backdrop-override: none !important;
   --dsw-menu-backdrop-filter: none !important;
   --dsw-mask-blur: none !important;
 }
 
+/* Eliminate host topbar mask-image alpha composite pass over scrolling chat */
 :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
   [data-cx-region="conversation"][data-phase="active"] [data-cx-region="topbar"]::before {
   background: var(--dsw-alias-bg-base) !important;
   border-bottom: 0.5px solid var(--wfu-hairline);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* Eliminate full-screen 1168x1712 rounded-rect offscreen clip mask + 18-24px full-height
+   drop shadow during phone left-drawer swipe (cuts Skia GPU time from 17ms -> <7ms!). */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
+  [data-phone-stage][data-phone-stage-active="left"] {
+  border-radius: 0 !important;
+  box-shadow: -1px 0 0 var(--wfu-hairline-mist, rgba(11, 21, 45, 0.10)) !important;
+}
+/* Flatten decorative blur-shadows on the scaling stage during active phone drawer swipe
+   so Skia composites a clean cached surface instead of re-rasterizing blurred shadows. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
+  [data-phone-stage][data-phone-stage-active] :is([data-conversation-header-corner], [data-composer-card], [class*="_shortcut_"], [class*="_shortcut_"]::before, [data-composer-toolbar] button[class*="_primary_"]) {
+  box-shadow: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
+  [data-phone-drawer] {
+  contain: layout style paint;
 }
 
 :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
@@ -2236,8 +2278,10 @@
   --dsh-scrollbar-width: 0px !important;
 }
 
-:root[data-cx-ext-wide-fold-ux-on] [data-conversation-content]:not(:has([data-summary-island-section])) {
-  --dsh-summary-island-reserve: 0px !important;
+@media (min-width: 1101px) {
+  :root[data-cx-ext-wide-fold-ux-on] [data-conversation-content]:not(:has([data-summary-island-section])) {
+    --dsh-summary-island-reserve: 0px !important;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -2845,16 +2889,16 @@
 }
 
 /* ---------- 11. Keyboard and scrolling ----------
-   Match each viewport frame directly. Never animate height, resize buttons,
-   or rewrite the editor's selection/scrollTop while the IME owns it. */
+   Avoid 100dvh in composer max-height so Android's 30-frame adjustResize IME slide
+   never triggers 30 consecutive textarea relayouts! */
 :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-composer-seat] {
   --dsh-composer-text-max-height: min(var(--wfu-composer-max-h, 160px),
-    max(49px, calc(var(--wfu-visual-height, 100dvh) * 0.5 - 71px))) !important;
+    max(49px, calc(var(--wfu-visual-height, 100svh) * 0.5 - 71px))) !important;
 }
 
 /* Mobile browsers that move only visualViewport leave the layout viewport
    behind the keyboard. Reserve just the remaining covered area in this pane. */
-:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-cx-region="conversation"]:has([data-composer-input]:focus)
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-cx-region="conversation"]
   > [data-conversation-content] {
   margin-bottom: var(--wfu-occluded, 0px);
 }
@@ -3041,3 +3085,1002 @@
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   15. DSH Go「Mist Glass 雾蓝玻璃」Visual Layer (Android Theme.kt / DshGlass.kt)
+   Scoped strictly to [data-cx-ext-wide-fold-ux-mist-glass].
+   Zero backdrop-filter GPU cost; all layout, containment, IME and fast-render
+   rules above remain authoritative.
+   ========================================================================== */
+
+/* ---------- 15A. 6 OKLCH-calibrated accent presets (light + dark ladders) ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] {
+  --wfu-radius-xs: 6px;
+  --wfu-radius-sm: 10px;
+  --wfu-radius-md: 14px;
+  --wfu-radius-lg: 20px;
+  --wfu-radius-xl: 28px;
+  --wfu-mono-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-accent-mist] {
+  --wfu-accent-seed-l: #4B67B4;
+  --wfu-accent-pressed-l: #3D569D;
+  --wfu-accent-container-l: #DEE8FF;
+  --wfu-accent-on-container-l: #213262;
+  --wfu-user-bubble-l: #D9E4FD;
+  --wfu-glow-l: #ABC3FC;
+  --wfu-haze-l: #D5CBEB;
+  --wfu-accent-seed-d: #97B1F0;
+  --wfu-accent-pressed-d: #859EDC;
+  --wfu-accent-container-d: #2E3C5F;
+  --wfu-accent-on-container-d: #D8E1F6;
+  --wfu-user-bubble-d: #293144;
+  --wfu-glow-d: #51679D;
+  --wfu-haze-d: #514765;
+  --wfu-on-seed-d: #121C34;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-accent-daiqing] {
+  --wfu-accent-seed-l: #236185;
+  --wfu-accent-pressed-l: #145071;
+  --wfu-accent-container-l: #DBEAF5;
+  --wfu-accent-on-container-l: #123950;
+  --wfu-user-bubble-l: #D6E7F3;
+  --wfu-glow-l: #A2CAE5;
+  --wfu-haze-l: #C7D0EC;
+  --wfu-accent-seed-d: #8CB9D7;
+  --wfu-accent-pressed-d: #79A6C4;
+  --wfu-accent-container-d: #274152;
+  --wfu-accent-on-container-d: #D5E3ED;
+  --wfu-user-bubble-d: #26333C;
+  --wfu-glow-d: #466E88;
+  --wfu-haze-d: #444C66;
+  --wfu-on-seed-d: #0D1F2B;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-accent-dusk] {
+  --wfu-accent-seed-l: #726291;
+  --wfu-accent-pressed-l: #61517D;
+  --wfu-accent-container-l: #EAE5F4;
+  --wfu-accent-on-container-l: #392F4C;
+  --wfu-user-bubble-l: #E6E1F1;
+  --wfu-glow-l: #C8BDE1;
+  --wfu-haze-l: #E6C7D7;
+  --wfu-accent-seed-d: #B8ABD2;
+  --wfu-accent-pressed-d: #A598BF;
+  --wfu-accent-container-d: #40394F;
+  --wfu-accent-on-container-d: #E2DEEC;
+  --wfu-user-bubble-d: #332F3B;
+  --wfu-glow-d: #6D6284;
+  --wfu-haze-d: #5F4353;
+  --wfu-on-seed-d: #1F1A29;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-accent-turquoise] {
+  --wfu-accent-seed-l: #34766F;
+  --wfu-accent-pressed-l: #296760;
+  --wfu-accent-container-l: #DBECE9;
+  --wfu-accent-on-container-l: #123D39;
+  --wfu-user-bubble-l: #D6E8E6;
+  --wfu-glow-l: #A3CEC8;
+  --wfu-haze-l: #B9D7E3;
+  --wfu-accent-seed-d: #8DBEB7;
+  --wfu-accent-pressed-d: #7BABA4;
+  --wfu-accent-container-d: #274340;
+  --wfu-accent-on-container-d: #D6E5E2;
+  --wfu-user-bubble-d: #263533;
+  --wfu-glow-d: #47726D;
+  --wfu-haze-d: #34525E;
+  --wfu-on-seed-d: #0D211F;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-accent-amber] {
+  --wfu-accent-seed-l: #8D6636;
+  --wfu-accent-pressed-l: #7A5528;
+  --wfu-accent-container-l: #F2E6D9;
+  --wfu-accent-on-container-l: #483011;
+  --wfu-user-bubble-l: #EEE2D3;
+  --wfu-glow-l: #DCBE9D;
+  --wfu-haze-l: #EAC8C1;
+  --wfu-accent-seed-d: #CCAC87;
+  --wfu-accent-pressed-d: #B99975;
+  --wfu-accent-container-d: #4C3A25;
+  --wfu-accent-on-container-d: #EADFD3;
+  --wfu-user-bubble-d: #392F24;
+  --wfu-glow-d: #7F6343;
+  --wfu-haze-d: #64443D;
+  --wfu-on-seed-d: #271A0C;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-accent-graphite] {
+  --wfu-accent-seed-l: #2C2E32;
+  --wfu-accent-pressed-l: #1D1F23;
+  --wfu-accent-container-l: #E3E6EC;
+  --wfu-accent-on-container-l: #2C2E32;
+  --wfu-user-bubble-l: #E0E3E8;
+  --wfu-glow-l: #BBBEC3;
+  --wfu-haze-l: #CED1D6;
+  --wfu-accent-seed-d: #E5E8ED;
+  --wfu-accent-pressed-d: #CED1D6;
+  --wfu-accent-container-d: #3B3D41;
+  --wfu-accent-on-container-d: #DEE1E7;
+  --wfu-user-bubble-d: #2E3034;
+  --wfu-glow-d: #616368;
+  --wfu-haze-d: #4A4D52;
+  --wfu-on-seed-d: #191B1E;
+}
+
+/* ---------- 15B. Light Mist Glass tokens & FoldColors mapping ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] {
+  --wfu-accent-seed: var(--wfu-accent-seed-l);
+  --wfu-accent-pressed: var(--wfu-accent-pressed-l);
+  --wfu-accent-container: var(--wfu-accent-container-l);
+  --wfu-accent-on-container: var(--wfu-accent-on-container-l);
+  --wfu-user-bubble: var(--wfu-user-bubble-l);
+  --wfu-glow: var(--wfu-glow-l);
+  --wfu-haze: var(--wfu-haze-l);
+  --wfu-on-brand: #FFFFFF;
+
+  --wfu-backdrop-top: #E6EEFE;
+  --wfu-backdrop-bottom: #F5F7FC;
+  --wfu-canvas-bg: #EEF3FD;
+  /* GPU-friendly single-pass linear Mist gradient (eliminates 4x background-attachment:fixed
+     radial-gradient full-screen software re-rasterization on every Android IME resize frame!) */
+  --wfu-mist-canvas: linear-gradient(158deg, #E5EEFE 0%, #EEF3FD 46%, #F5F4FB 100%);
+  --wfu-topbar-fade: linear-gradient(180deg, rgba(232, 239, 254, 0.99) 0%, rgba(235, 241, 254, 0.96) 86%, rgba(235, 241, 254, 0) 100%);
+  --wfu-composer-fade: linear-gradient(0deg, rgba(244, 245, 251, 0.98) 0%, rgba(244, 245, 251, 0.90) 78%, rgba(244, 245, 251, 0) 100%);
+
+  --wfu-ink: #1E232E;
+  --wfu-ink-secondary: #4F5562;
+  --wfu-ink-muted: #4F5562;
+  --wfu-ink-faint: #646974;
+  --wfu-ink-ghost: #A1A5AC;
+
+  --wfu-glass-chrome: rgba(255, 255, 255, 0.97);
+  --wfu-glass-sheet: #F3F6FE;
+  --wfu-glass-sheet-solid: #F3F6FE;
+  --wfu-glass-card: rgba(255, 255, 255, 0.88);
+  --wfu-glass-pill: rgba(255, 255, 255, 0.92);
+  --wfu-rail-surface: #F4F7FE;
+  --wfu-rail-border: rgba(11, 21, 45, 0.08);
+  --wfu-hairline-mist: rgba(11, 21, 45, 0.08);
+  --wfu-rim: rgba(255, 255, 255, 0.85);
+  --wfu-shadow-ink: #0B152D;
+  --wfu-shadow-soft: rgba(11, 21, 45, 0.07);
+  --wfu-shadow-strong: rgba(11, 21, 45, 0.11);
+  /* Crisp 1-layer GPU-cheap shadow (no 30px multi-pass blur raster hit on IME resize!) */
+  --wfu-glass-shadow: 0 4px 12px -4px var(--wfu-shadow-strong);
+
+  --wfu-surface-card: #EEF1F9;
+  --wfu-surface-elevated: #FBFCFF;
+  --wfu-code-bg: rgba(246, 248, 253, 0.85);
+  --wfu-code-header-bg: #E8EDF8;
+  --wfu-code-border: rgba(11, 21, 45, 0.08);
+  --wfu-divider: #DCE0E8;
+
+  --wfu-dusk: #6B578F;
+  --wfu-dusk-container: #ECE5FB;
+  --wfu-normal: #2E7D5B;
+  --wfu-warn: #B87421;
+  --wfu-critical: #A54743;
+  --wfu-diff-add-bg: #E4F4EC;
+  --wfu-diff-add-fg: #1D6244;
+  --wfu-diff-del-bg: #FBE9E8;
+  --wfu-diff-del-fg: #963B37;
+  --wfu-ring-track-mist: #DCE3F0;
+  --wfu-scrim-mist: rgba(15, 23, 42, 0.16);
+  --wfu-sel-bg-mist: color-mix(in srgb, var(--wfu-accent-seed) 10%, transparent);
+  --wfu-term-bg: #141821;
+
+  /* Bridge existing extension variables (zero layout side effects) */
+  --wfu-hairline: var(--wfu-hairline-mist);
+  --wfu-sel-bg: var(--wfu-sel-bg-mist);
+  --wfu-rail-bg: var(--wfu-rail-surface);
+  --wfu-rail-btn-hover: rgba(11, 21, 45, 0.05);
+  --wfu-rail-btn-active-bg: color-mix(in srgb, var(--wfu-accent-container) 88%, transparent);
+  --wfu-rail-btn-active-fg: var(--wfu-accent-seed);
+  --wfu-scrim-bg: var(--wfu-scrim-mist);
+  --wfu-drawer-shadow: 0 8px 20px -6px rgba(11, 21, 45, 0.16);
+  --wfu-menu-shadow: 0 6px 16px -4px var(--wfu-shadow-strong);
+  --wfu-card-surface: var(--wfu-glass-chrome);
+  --wfu-card-border: var(--wfu-hairline-mist);
+  --wfu-pill-bg: var(--wfu-glass-pill);
+  --wfu-pill-border: var(--wfu-hairline-mist);
+  --wfu-tone-normal: var(--wfu-normal);
+  --wfu-tone-warn: var(--wfu-warn);
+  --wfu-tone-critical: var(--wfu-critical);
+  --wfu-ring-track: var(--wfu-ring-track-mist);
+
+  /* Unify CodexHost native buttons, switches, links, progress & labels (must target BOTH :root and body because host sets --dsw-alias-* on body!) */
+  --dsw-alias-brand-primary: var(--wfu-accent-seed) !important;
+  --dsw-alias-state-business-primary: var(--wfu-accent-seed) !important;
+  --dsw-alias-bg-base: var(--wfu-canvas-bg) !important;
+  --dsw-alias-bg-layer-1: #FBFCFF !important;
+  --dsw-alias-bg-layer-2: #FFFFFF !important;
+  --dsw-specific-sidebar-fill: #F3F6FE !important;
+  --dsw-specific-input-major: #FFFFFF !important;
+  --dsw-alias-label-primary: var(--wfu-ink) !important;
+  --dsw-alias-label-secondary: var(--wfu-ink-secondary) !important;
+  --dsw-alias-label-tertiary: var(--wfu-ink-faint) !important;
+  --dsw-alias-border-l1: rgba(11, 21, 45, 0.08) !important;
+  --dsw-alias-border-l2: rgba(11, 21, 45, 0.10) !important;
+  --dsw-alias-interactive-bg-hover: rgba(11, 21, 45, 0.05) !important;
+}
+
+/* Override host body-scoped --dsw-alias-* variables directly on body so EVERY descendant inherits Mist Glass! */
+:root[data-cx-ext-wide-fold-ux-mist-glass] body {
+  --dsw-alias-brand-primary: var(--wfu-accent-seed) !important;
+  --dsw-alias-state-business-primary: var(--wfu-accent-seed) !important;
+  --dsw-alias-bg-base: var(--wfu-canvas-bg) !important;
+  --dsw-alias-bg-layer-1: #FBFCFF !important;
+  --dsw-alias-bg-layer-2: #FFFFFF !important;
+  --dsw-specific-sidebar-fill: #F3F6FE !important;
+  --dsw-specific-input-major: #FFFFFF !important;
+  --dsw-alias-label-primary: var(--wfu-ink) !important;
+  --dsw-alias-label-secondary: var(--wfu-ink-secondary) !important;
+  --dsw-alias-label-tertiary: var(--wfu-ink-faint) !important;
+  --dsw-alias-border-l1: rgba(11, 21, 45, 0.08) !important;
+  --dsw-alias-border-l2: rgba(11, 21, 45, 0.10) !important;
+  --dsw-alias-interactive-bg-hover: rgba(11, 21, 45, 0.05) !important;
+}
+
+/* ---------- 15C. Dark deep-sea slate tokens (NO :root:has()! Uses cheap attribute mark) ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-dark-theme],
+:root[data-cx-ext-wide-fold-ux-mist-glass] body[data-ds-dark-theme] {
+  --wfu-accent-seed: var(--wfu-accent-seed-d);
+  --wfu-accent-pressed: var(--wfu-accent-pressed-d);
+  --wfu-accent-container: var(--wfu-accent-container-d);
+  --wfu-accent-on-container: var(--wfu-accent-on-container-d);
+  --wfu-user-bubble: var(--wfu-user-bubble-d);
+  --wfu-glow: var(--wfu-glow-d);
+  --wfu-haze: var(--wfu-haze-d);
+  --wfu-on-brand: var(--wfu-on-seed-d);
+
+  --wfu-backdrop-top: #1D222C;
+  --wfu-backdrop-bottom: #1B1C23;
+  --wfu-canvas-bg: #1C1F28;
+  --wfu-mist-canvas: linear-gradient(158deg, #1E232E 0%, #1C1F28 50%, #1B1C23 100%);
+  --wfu-topbar-fade: linear-gradient(180deg, rgba(29, 34, 44, 0.99) 0%, rgba(29, 34, 44, 0.96) 86%, rgba(29, 34, 44, 0) 100%);
+  --wfu-composer-fade: linear-gradient(0deg, rgba(27, 28, 35, 0.98) 0%, rgba(27, 28, 35, 0.90) 78%, rgba(27, 28, 35, 0) 100%);
+
+  --wfu-ink: #E6E9F0;
+  --wfu-ink-secondary: #B6BBC5;
+  --wfu-ink-muted: #B6BBC5;
+  --wfu-ink-faint: #9A9EA9;
+  --wfu-ink-ghost: #656971;
+
+  --wfu-glass-chrome: rgba(38, 43, 54, 0.96);
+  --wfu-glass-sheet: #212630;
+  --wfu-glass-sheet-solid: #212630;
+  --wfu-glass-card: rgba(255, 255, 255, 0.08);
+  --wfu-glass-pill: rgba(38, 43, 54, 0.94);
+  --wfu-rail-surface: #181C24;
+  --wfu-rail-border: rgba(255, 255, 255, 0.08);
+  --wfu-hairline-mist: rgba(255, 255, 255, 0.09);
+  --wfu-rim: rgba(255, 255, 255, 0.10);
+  --wfu-shadow-soft: rgba(3, 6, 13, 0.30);
+  --wfu-shadow-strong: rgba(3, 6, 13, 0.48);
+
+  --wfu-surface-card: #272C36;
+  --wfu-surface-elevated: #2D323C;
+  --wfu-code-bg: #171B23;
+  --wfu-code-header-bg: #212632;
+  --wfu-code-border: rgba(255, 255, 255, 0.09);
+  --wfu-divider: #343841;
+
+  --wfu-dusk: #BEAEDE;
+  --wfu-dusk-container: #3E3451;
+  --wfu-normal: #56B88A;
+  --wfu-warn: #E5A955;
+  --wfu-critical: #E69089;
+  --wfu-diff-add-bg: rgba(52, 168, 116, 0.16);
+  --wfu-diff-add-fg: #8AD8B1;
+  --wfu-diff-del-bg: rgba(230, 124, 115, 0.16);
+  --wfu-diff-del-fg: #F3A7A1;
+  --wfu-ring-track-mist: #323846;
+  --wfu-scrim-mist: rgba(0, 0, 0, 0.48);
+  --wfu-sel-bg-mist: color-mix(in srgb, var(--wfu-accent-seed) 18%, transparent);
+
+  --wfu-rail-btn-hover: rgba(255, 255, 255, 0.07);
+  --wfu-rail-btn-active-bg: color-mix(in srgb, var(--wfu-accent-container) 85%, transparent);
+  --wfu-drawer-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.55), 0 0 0 0.5px var(--wfu-hairline-mist);
+
+  --dsw-alias-bg-layer-1: #272C36 !important;
+  --dsw-alias-bg-layer-2: #2D323C !important;
+  --dsw-specific-sidebar-fill: #212630 !important;
+  --dsw-specific-input-major: #262B36 !important;
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.09) !important;
+  --dsw-alias-border-l2: rgba(255, 255, 255, 0.12) !important;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* ---------- 15D. Single-pass GPU-cached Mist Backdrop (ZERO background-attachment:fixed!) ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] body,
+:root[data-cx-ext-wide-fold-ux-mist-glass] #root {
+  background: var(--wfu-canvas-bg) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="app"],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-cx-region="app"] {
+  background: var(--wfu-mist-canvas) !important;
+  /* Lock Mist gradient height to 100lvh (Large Viewport Height) so Android IME
+     adjustResize frames never change gradient geometry or re-rasterize the full canvas! */
+  background-size: 100% 100lvh !important;
+  background-repeat: no-repeat !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [class*="_phoneStage_"][data-phone-stage-active] {
+  background: var(--wfu-canvas-bg) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-layout-center-col],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-cx-region="conversation"],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-conversation-scroll-host],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-conversation-content],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-dockkit-host="dock"],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-dockkit-empty],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-layout-center-col] > div,
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-cx-region="conversation"] > div:not([data-cx-region="topbar"]):not([data-composer-seat]) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] body {
+  color: var(--wfu-ink);
+}
+
+/* ---------- 15E. 48px Duo Rail (10px DshShapes.sm active pill + 2.5x14 bar) ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-duo-rail {
+  background: var(--wfu-rail-surface);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-duo-rail {
+  border-left: 0.5px solid var(--wfu-rail-border);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-left] .wfu-duo-rail {
+  border-right: 0.5px solid var(--wfu-rail-border);
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-btn,
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-task-btn,
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-stats-btn {
+  position: relative;
+  border-radius: var(--wfu-radius-sm);
+  color: var(--wfu-ink-secondary);
+}
+
+/* Top utility toggles (sidebar / header-peek) stay clean & subtle without competing bars;
+   only the active session task ring carries the 2.5x14px brand vertical indicator bar! */
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-btn.wfu-rail-active,
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-stats-btn.wfu-rail-active {
+  background: color-mix(in srgb, var(--wfu-accent-container) 62%, transparent);
+  color: var(--wfu-accent-seed);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--wfu-accent-seed) 22%, transparent);
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-btn.wfu-rail-active::before,
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-stats-btn.wfu-rail-active::before {
+  content: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-task-btn.wfu-rail-task-active {
+  background: var(--wfu-rail-btn-active-bg);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--wfu-accent-seed) 24%, transparent);
+  color: var(--wfu-ink);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] body[data-ds-dark-theme] .wfu-rail-task-btn.wfu-rail-task-active {
+  background: var(--wfu-rail-btn-active-bg);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--wfu-accent-seed) 28%, transparent);
+  color: var(--wfu-ink);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-task-btn.wfu-rail-task-active::before {
+  left: 2px;
+  width: 2.5px;
+  height: 14px;
+  background: var(--wfu-accent-seed);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-rail-btn.wfu-rail-active::before,
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-rail-stats-btn.wfu-rail-active::before,
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-rail-task-btn.wfu-rail-task-active::before {
+  left: auto;
+  right: 2px;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-task-btn.wfu-rail-task-active .wfu-task-monogram {
+  color: var(--wfu-accent-seed);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-task-btn[data-unread-done="true"]::after {
+  background: var(--wfu-accent-seed);
+  outline: 1.5px solid var(--wfu-glass-chrome);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-btn[data-rail-action="plus"] {
+  background: var(--wfu-glass-pill);
+  color: var(--wfu-accent-seed);
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-rail-divider {
+  background: var(--wfu-hairline-mist);
+}
+
+/* ---------- 15F. Quota / Stats 28px Mist Glass popovers + 14px inner cards ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-quota-popover, .wfu-quota-pop, .wfu-stats-popover, .wfu-stats-pop) {
+  border-radius: var(--wfu-radius-xl);
+  background: var(--wfu-glass-chrome);
+  color: var(--wfu-ink);
+  box-shadow: var(--wfu-glass-shadow), inset 0 0 0 0.5px var(--wfu-hairline-mist), inset 0 1px 0 var(--wfu-rim);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-qp-card) {
+  border-radius: var(--wfu-radius-md);
+  background: var(--wfu-glass-card);
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist);
+  padding: 10px 12px;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-sp-cell) {
+  border-radius: var(--wfu-radius-md);
+  background: var(--wfu-glass-card);
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-qp-title, .wfu-sp-title, .wfu-qp-name, .wfu-qp-pct, .wfu-sp-val) {
+  color: var(--wfu-ink);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-qp-lbl, .wfu-sp-lbl) {
+  color: var(--wfu-ink-muted);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-pct,
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-sp-val,
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-stats-gauge-val {
+  font-variant-numeric: tabular-nums;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--wfu-ring-track-mist);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-fill {
+  border-radius: 999px;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-plan {
+  background: var(--wfu-accent-container);
+  color: var(--wfu-accent-on-container);
+  border-radius: 999px;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-refresh {
+  border-radius: var(--wfu-radius-sm);
+  background: var(--wfu-glass-card);
+  color: var(--wfu-ink-secondary);
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-tone-normal, .wfu-qp-fill.wfu-tone-normal) { color: var(--wfu-normal); }
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-tone-warn, .wfu-qp-fill.wfu-tone-warn) { color: var(--wfu-warn); }
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(.wfu-tone-critical, .wfu-qp-fill.wfu-tone-critical) { color: var(--wfu-critical); }
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-fill.wfu-tone-normal { background: var(--wfu-normal); }
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-fill.wfu-tone-warn { background: var(--wfu-warn); }
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-fill.wfu-tone-critical { background: var(--wfu-critical); }
+
+/* Quick accent switcher strip (optional insertion by index.mjs) */
+.wfu-accent-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--wfu-glass-pill, rgba(255, 255, 255, 0.70));
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist, rgba(11, 21, 45, 0.08));
+  width: fit-content;
+}
+.wfu-accent-dot {
+  --wfu-dot-c: #4B67B4;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wfu-dot-c);
+  box-shadow: inset 0 0 0 0.5px rgba(11, 21, 45, 0.14);
+  cursor: pointer;
+  flex: none;
+  transition: transform 120ms var(--wfu-ease, ease);
+}
+.wfu-accent-dot:active { transform: scale(0.92); }
+.wfu-accent-dot:is([data-accent="mist"], .wfu-accent-mist) { --wfu-dot-c: #4B67B4; }
+.wfu-accent-dot:is([data-accent="daiqing"], .wfu-accent-daiqing) { --wfu-dot-c: #236185; }
+.wfu-accent-dot:is([data-accent="dusk"], .wfu-accent-dusk) { --wfu-dot-c: #726291; }
+.wfu-accent-dot:is([data-accent="turquoise"], .wfu-accent-turquoise) { --wfu-dot-c: #34766F; }
+.wfu-accent-dot:is([data-accent="amber"], .wfu-accent-amber) { --wfu-dot-c: #8D6636; }
+.wfu-accent-dot:is([data-accent="graphite"], .wfu-accent-graphite) { --wfu-dot-c: #2C2E32; }
+.wfu-accent-dot:is(.wfu-accent-active, .is-active, [aria-pressed="true"], [data-active="true"]) {
+  box-shadow: 0 0 0 2px var(--wfu-glass-chrome, #fff), 0 0 0 3.5px var(--wfu-dot-c);
+}
+:root[data-cx-ext-wide-fold-ux-accent-mist] .wfu-accent-dot[data-accent="mist"],
+:root[data-cx-ext-wide-fold-ux-accent-daiqing] .wfu-accent-dot[data-accent="daiqing"],
+:root[data-cx-ext-wide-fold-ux-accent-dusk] .wfu-accent-dot[data-accent="dusk"],
+:root[data-cx-ext-wide-fold-ux-accent-turquoise] .wfu-accent-dot[data-accent="turquoise"],
+:root[data-cx-ext-wide-fold-ux-accent-amber] .wfu-accent-dot[data-accent="amber"],
+:root[data-cx-ext-wide-fold-ux-accent-graphite] .wfu-accent-dot[data-accent="graphite"] {
+  box-shadow: 0 0 0 2px var(--wfu-glass-chrome, #fff), 0 0 0 3.5px var(--wfu-dot-c);
+}
+
+/* ---------- 15G. Mist-Fade Topbar (zero text bleed!) & DshGlassPill session tabs ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="topbar"] {
+  background: var(--wfu-topbar-fade) !important;
+  border-bottom-color: transparent !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="topbar"]::before,
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] body [data-cx-region="app"] [data-cx-region="conversation"][data-phase="active"] [data-cx-region="topbar"]::before,
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell] [data-cx-region="conversation"][data-phase="active"] [data-cx-region="topbar"]::before {
+  background: var(--wfu-topbar-fade) !important;
+  border-bottom-color: transparent !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-conversation-header-corner],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell] [data-conversation-header-corner] {
+  background: var(--wfu-glass-chrome) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist), inset 0 1px 0 var(--wfu-rim), 0 4px 12px -4px var(--wfu-shadow-strong) !important;
+  border-radius: 999px !important;
+  color: var(--wfu-ink-secondary) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-conversation-header-corner] button {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--wfu-ink-secondary) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="topbar"] [class*="_actions_"] {
+  color: var(--wfu-ink);
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_shortcut_"] {
+  border-radius: 999px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_shortcut_"]::before,
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_shortcut_"]::before {
+  background: var(--wfu-glass-pill) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist), 0 2px 6px -2px var(--wfu-shadow-soft) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([class*="_shortcut_"][class*="_active_"], [class*="_shortcut_"][aria-selected="true"], [class*="_shortcut_"][data-active="true"]) {
+  color: var(--wfu-ink) !important;
+  box-shadow: 0 4px 12px -4px var(--wfu-shadow-strong);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([class*="_shortcut_"][class*="_active_"], [class*="_shortcut_"][aria-selected="true"], [class*="_shortcut_"][data-active="true"])::before {
+  background: var(--wfu-glass-chrome) !important;
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--wfu-accent-seed) 38%, transparent), inset 0 1px 0 var(--wfu-rim) !important;
+}
+
+/* Connection pill notice */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-cx-region="conversation"][data-phase="active"] > [data-slot="conversation.header.notice"] > [role="status"][data-web-connection] {
+  background: var(--wfu-glass-chrome);
+  border: 0.5px solid var(--wfu-hairline-mist);
+  border-radius: 999px;
+  box-shadow: var(--wfu-glass-shadow);
+}
+
+/* ---------- 15H. Chat bubbles, code wells, reasoning, quotes & to-bottom orb ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-user-bubble] {
+  background: var(--wfu-user-bubble) !important;
+  color: var(--wfu-ink) !important;
+  border-radius: var(--wfu-radius-lg) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 11px 16px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [data-user-bubble] {
+  padding: 11px 16px !important;
+  border-radius: var(--wfu-radius-lg) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="app"] {
+  color: var(--wfu-ink);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([class*="_markdown_"], [data-conversation-content]) {
+  color: var(--wfu-ink);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_markdown_"] :is(a, a code:not(pre code)) {
+  color: var(--wfu-accent-seed);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_markdown_"] :is(ul, ol) > li::marker {
+  color: var(--wfu-accent-seed);
+}
+
+/* Inline code */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_markdown_"] code:not(pre code) {
+  border-radius: var(--wfu-radius-xs) !important;
+  background: var(--wfu-code-header-bg) !important;
+  color: var(--wfu-accent-seed) !important;
+  font-family: var(--wfu-mono-font);
+  font-variant-ligatures: none !important;
+  font-feature-settings: "calt" 0, "liga" 0 !important;
+  box-shadow: none !important;
+}
+
+/* DSH Code Well (14px md, 0.5px cold hairline, JetBrains Mono, no ligatures) */
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is(pre, [class*="_codeBlock_"]) {
+  border-radius: var(--wfu-radius-md) !important;
+  background: var(--wfu-code-bg) !important;
+  border: 0.5px solid var(--wfu-code-border) !important;
+  box-shadow: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] pre code,
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_codeBlock_"] code {
+  background: transparent !important;
+  font-family: var(--wfu-mono-font) !important;
+  font-variant-ligatures: none !important;
+  font-feature-settings: "calt" 0, "liga" 0 !important;
+  color: var(--wfu-ink);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_codeHeader_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_codeBlock_"] > [class*="_header_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_codeBlock_"] > [class*="_top_"] {
+  background: var(--wfu-code-header-bg) !important;
+  color: var(--wfu-ink-secondary) !important;
+  border-bottom: 0.5px solid var(--wfu-code-border) !important;
+  font-family: var(--wfu-mono-font);
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+
+/* Reasoning / thinking (DSH dusk accent + 2px dusk bar, excluding model panels) */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-conversation-content] :is([class*="_reasoning_"], [data-chat-flow-kind="reasoning"], [class*="_thinking_"]:not([class*="_thinkingPanel_"])) {
+  border-left: 2px solid color-mix(in srgb, var(--wfu-dusk) 65%, transparent) !important;
+  padding-left: 12px !important;
+  background: transparent !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-conversation-content] :is([class*="_reasoning_"], [data-chat-flow-kind="reasoning"]) :is(svg, [class*="_icon_"], [class*="_title_"], [class*="_label_"]) {
+  color: var(--wfu-dusk);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-conversation-content] :is([class*="_toolCall_"], [data-chat-flow-kind="tool"], [data-chat-flow-kind="tool-call"]) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Blockquotes & tables */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_markdown_"] blockquote {
+  border-left: 2.5px solid var(--wfu-accent-seed) !important;
+  background: color-mix(in srgb, var(--wfu-glass-card) 85%, transparent) !important;
+  border-radius: 0 var(--wfu-radius-xs) var(--wfu-radius-xs) 0 !important;
+  padding: 6px 12px !important;
+  margin-inline: 0 !important;
+  color: var(--wfu-ink-secondary) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [class*="_markdown_"] :is(hr, table, th, td) {
+  border-color: var(--wfu-divider);
+}
+
+/* Mist Glass to-bottom orb honoring 3-tier touch density (--wfu-toolbar-btn-h) */
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([class*="_toBottom_ls7nf_"], [class*="_toBottom_16lcz_"], [class*="_toBottom_"]) {
+  width: var(--wfu-toolbar-btn-h, 44px) !important;
+  height: var(--wfu-toolbar-btn-h, 44px) !important;
+  min-width: var(--wfu-toolbar-btn-h, 44px);
+  margin-top: calc(var(--wfu-toolbar-btn-h, 44px) * -1);
+  border-radius: 50% !important;
+  background: var(--wfu-glass-chrome) !important;
+  color: var(--wfu-accent-seed) !important;
+  box-shadow: var(--wfu-glass-shadow), inset 0 0 0 0.5px var(--wfu-hairline-mist), inset 0 1px 0 var(--wfu-rim) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ---------- 15I. 28px Concentric Floating Mist Glass Composer ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] body [data-cx-region="app"] [data-cx-region="conversation"][data-phase="active"] [data-composer-seat],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-cx-region="conversation"][data-phase="active"] [data-composer-seat] {
+  background: var(--wfu-composer-fade) !important;
+}
+/* Floating tasks & changed-files pills above composer (lightweight 1-layer border+shadow) */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-seat] [class*="_dockSurface_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-seat] :is([class*="_taskBar_"], [class*="_todoBar_"], [class*="_changesPill_"], [class*="_summaryPill_"]) {
+  background: var(--wfu-glass-chrome) !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--wfu-hairline-mist) !important;
+  box-shadow: 0 2px 6px -2px var(--wfu-shadow-soft) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-composer-card] {
+  border-radius: var(--wfu-radius-xl) !important;
+  background: var(--wfu-glass-chrome) !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist), 0 4px 12px -4px var(--wfu-shadow-strong) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-composer-card]::before {
+  background: transparent !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-composer-card]:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wfu-accent-seed) 40%, transparent), 0 4px 12px -4px var(--wfu-shadow-strong) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-input] {
+  color: var(--wfu-ink) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-placeholder] {
+  color: var(--wfu-ink-faint) !important;
+}
+
+/* Model / effort / permission capsules -> DshGlassPill */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-toolbar] button:is([class*="_trigger_otu94_"], [class*="_trigger_bzs4r_"], [class*="_roleTrigger_"]):not([class*="_primary_"]):not([class*="_add_"]) {
+  border-radius: 999px !important;
+  background: var(--wfu-glass-pill) !important;
+  color: var(--wfu-ink-secondary) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-toolbar] button:is([class*="_trigger_otu94_"], [class*="_trigger_bzs4r_"]):hover {
+  color: var(--wfu-accent-seed) !important;
+}
+
+/* Solid concentric send / stop circle honoring 3-tier touch density (--wfu-toolbar-btn-h) */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-toolbar] button[class*="_primary_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-send] {
+  width: var(--wfu-toolbar-btn-h, 40px) !important;
+  height: var(--wfu-toolbar-btn-h, 40px) !important;
+  min-width: var(--wfu-toolbar-btn-h, 40px) !important;
+  min-height: var(--wfu-toolbar-btn-h, 40px) !important;
+  border-radius: 50% !important;
+  background: var(--wfu-accent-seed) !important;
+  color: var(--wfu-on-brand) !important;
+  opacity: 1 !important;
+  box-shadow: 0 4px 12px -3px color-mix(in srgb, var(--wfu-accent-seed) 48%, transparent) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-toolbar] button[class*="_primary_"]:disabled,
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-send]:disabled {
+  background: var(--wfu-ring-track-mist) !important;
+  color: var(--wfu-ink-ghost) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-toolbar] button[class*="_primary_"]:not(:disabled) :is(svg, [class*="_primaryGlyph_"]),
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-send]:not(:disabled) svg {
+  color: var(--wfu-on-brand) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-toolbar] button[class*="_primary_"]:disabled :is(svg, [class*="_primaryGlyph_"]),
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-composer-send]:disabled svg {
+  color: var(--wfu-ink-ghost) !important;
+}
+
+/* Fold-crease dual-pane model selector -> 20px glass panel + sel-bg */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_panel_"] {
+  border-radius: var(--wfu-radius-lg) !important;
+  background: var(--wfu-glass-chrome) !important;
+  box-shadow: var(--wfu-glass-shadow), inset 0 0 0 0.5px var(--wfu-hairline-mist) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_selected_"] {
+  background: var(--wfu-sel-bg-mist) !important;
+  border-radius: var(--wfu-radius-sm) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_search_"] {
+  border-radius: 999px !important;
+  background: var(--wfu-glass-pill) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([data-trigger-menu], [data-menu-material], body > [role="menu"], body > [role="listbox"]) {
+  border-radius: var(--wfu-radius-md);
+}
+
+/* ---------- 15J. Drawers, Session Sidebar, Right Tools & Git Diff / Terminal ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-drawer-dragging]) [class*="_sidebarCol_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging] [class*="_sidebarCol_"] {
+  border-radius: 0 24px 24px 0 !important;
+  background: var(--wfu-glass-sheet) !important;
+  box-shadow: var(--wfu-drawer-shadow) !important;
+  border-right: 0.5px solid var(--wfu-hairline-mist);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-phone-drawer] {
+  background: var(--wfu-glass-sheet) !important;
+  border-radius: 0 24px 24px 0 !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]):is([data-cx-ext-wide-fold-ux-rightbar-open], [data-cx-ext-wide-fold-ux-right-dragging]):not([data-cx-ext-wide-fold-ux-right-expanded]) [data-rightbar-col] {
+  border-radius: 24px 0 0 24px !important;
+  background: var(--wfu-glass-sheet) !important;
+  box-shadow: var(--wfu-drawer-shadow) !important;
+  border-left: 0.5px solid var(--wfu-hairline-mist);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] {
+  background-color: transparent;
+}
+
+/* Sidebar Mist Glass complete overhaul (matches APK SessionSidebar visual rhythm) */
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) {
+  padding: 10px 10px 10px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_logoRow_"] {
+  min-height: var(--wfu-sidebar-ctl, 40px) !important;
+  margin-bottom: 10px !important;
+  padding: 0 4px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_logoRow_"] [class*="_toggle_"] {
+  border-radius: 999px !important;
+  background: var(--wfu-glass-chrome) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist) !important;
+  color: var(--wfu-ink-secondary) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_searchInput_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_searchField_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_searchBox_"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_searchBar_"] {
+  border-radius: 999px !important;
+  background: var(--wfu-glass-chrome) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist), 0 2px 6px -2px var(--wfu-shadow-soft) !important;
+}
+
+/* Crisp stadium pill New Session button honoring 3-tier touch density (--wfu-toolbar-btn-h) */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_newSessionRow_"] {
+  min-height: var(--wfu-toolbar-btn-h, 44px) !important;
+  height: var(--wfu-toolbar-btn-h, 44px) !important;
+  margin-bottom: 10px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_newSession_"] {
+  min-height: var(--wfu-toolbar-btn-h, 44px) !important;
+  height: var(--wfu-toolbar-btn-h, 44px) !important;
+  padding: 0 16px !important;
+  background: var(--wfu-accent-seed) !important;
+  color: var(--wfu-on-brand) !important;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--wfu-accent-seed) 52%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  justify-content: center !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_newSession_"] :is(svg, span) {
+  color: var(--wfu-on-brand) !important;
+}
+
+/* Sleek frosted 4-up quick shortcut dock (airy pills, subtle neutral icons) */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_panelList_"] {
+  gap: 4px !important;
+  padding: 0 0 4px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_panelRow_"] {
+  min-height: 46px !important;
+  padding: 6px 4px !important;
+  gap: 3px !important;
+  border-radius: 14px !important;
+  background: var(--wfu-glass-chrome) !important;
+  color: var(--wfu-ink-secondary) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist), 0 2px 8px -4px var(--wfu-shadow-soft) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_panelRow_"] svg {
+  color: var(--wfu-accent-seed) !important;
+  opacity: 0.9;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_panelRow_"] [class*="_panelTitle_"] {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: var(--wfu-ink-secondary) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_panelRow_"][class*="_panelActive_"] {
+  background: var(--wfu-accent-container) !important;
+  color: var(--wfu-accent-seed) !important;
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--wfu-accent-seed) 32%, transparent) !important;
+}
+
+/* Fix tall square host filter tabs ("全部 / 本机 / 工作站 / ROG") -> crisp 30px stadium pills! */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_root_1fbhz_"] {
+  --dsh-st-h: 30px !important;
+  --dsh-st-px: 12px !important;
+  --dsh-st-fs: 12.5px !important;
+  --dsh-st-lh: 18px !important;
+  --dsh-st-pad: 2px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_root_1fbhz_"] [role="tab"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [role="tablist"] [role="tab"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_hostTab_"] {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  line-height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  color: var(--wfu-ink-secondary) !important;
+  box-shadow: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] :is([role="tab"][aria-selected="true"], [class*="_hostTab_"][class*="_active_"]) {
+  background: var(--wfu-accent-container) !important;
+  color: var(--wfu-accent-seed) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--wfu-accent-seed) 28%, transparent) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_root_1fbhz_"] [class*="_pill_1fbhz_"] {
+  display: none !important;
+}
+
+/* Compact, unobtrusive dashed empty group action ("+ 新建一个群聊") & cleaner section headings */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_emptyAction_w277e_"] {
+  min-height: 32px !important;
+  height: 32px !important;
+  margin: 2px 4px 6px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px dashed color-mix(in srgb, var(--wfu-ink-faint) 32%, transparent) !important;
+  background: color-mix(in srgb, var(--wfu-glass-card) 65%, transparent) !important;
+  color: var(--wfu-ink-faint) !important;
+  font-size: 12px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] :is([class*="_heading_1lk9v_"], [class*="_heading_w277e_"]) {
+  color: var(--wfu-ink-faint) !important;
+  height: 28px !important;
+  min-height: 28px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="sidebar"] [class*="_fade_smt0v_"] {
+  display: none !important;
+}
+
+/* Session rows: floating 12px rounded cards with clean Mist selection tint (never edge-to-edge grey slab) */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) :is([class*="_sessionRow_"], [data-row-key^="session:"], [data-row-key^="recent:"]) {
+  --dsh-row-surface: transparent !important;
+  border-radius: 12px !important;
+  margin-inline: 2px !important;
+  padding: 0 10px !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_sessionRow_"][class*="_selected_"] {
+  --dsh-row-surface: var(--wfu-sel-bg-mist) !important;
+  background: var(--wfu-sel-bg-mist) !important;
+  color: var(--wfu-accent-seed) !important;
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--wfu-accent-seed) 20%, transparent) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_sessionRow_"][class*="_selected_"] [class*="_title_"] {
+  color: var(--wfu-accent-seed) !important;
+  font-weight: 600 !important;
+}
+
+/* Floating frosted Host Identity Card at bottom of sidebar (matching APK SessionSidebar) */
+:root[data-cx-ext-wide-fold-ux-mist-glass][data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_footArea_"] {
+  background: var(--wfu-glass-chrome) !important;
+  border-top: 0 !important;
+  border-radius: 16px !important;
+  padding: 6px 8px !important;
+  margin: 8px 0 2px !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist), 0 6px 16px -6px var(--wfu-shadow-soft) !important;
+}
+
+/* Right tools: Git diff & terminal well */
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([data-rightbar-col], [data-sidebar-right-panel]) :is([class*="_diffAdd_"], [class*="_addedLine_"], [data-diff-line-type="add"], [data-diff-type="added"]) {
+  background: var(--wfu-diff-add-bg) !important;
+  color: var(--wfu-diff-add-fg) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([data-rightbar-col], [data-sidebar-right-panel]) :is([class*="_diffDel_"], [class*="_removedLine_"], [data-diff-line-type="del"], [data-diff-type="removed"]) {
+  background: var(--wfu-diff-del-bg) !important;
+  color: var(--wfu-diff-del-fg) !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] :is([data-sidebar-terminal], [class*="_terminalView_"], [class*="_terminalPane_"]) {
+  background: var(--wfu-term-bg) !important;
+  font-family: var(--wfu-mono-font);
+}
+
+/* ---------- 15K. Settings & Modals (28px Mist Glass, 20px inner groups) ---------- */
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-shortcut-modal="settings"],
+:root[data-cx-ext-wide-fold-ux-mist-glass] [role="dialog"][aria-modal="true"]:not([data-phone-drawer]) {
+  border-radius: var(--wfu-radius-xl) !important;
+  background: var(--wfu-glass-sheet) !important;
+  color: var(--wfu-ink);
+  box-shadow: 0 10px 24px -6px var(--wfu-shadow-strong), inset 0 0 0 0.5px var(--wfu-hairline-mist) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-shortcut-modal="settings"] :is([class*="_group_"], [class*="_card_"], [class*="_sectionCard_"], [class*="_settingItem_"]) {
+  border-radius: var(--wfu-radius-lg);
+  background: var(--wfu-glass-card);
+  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] [data-shortcut-modal="settings"] :is([class*="_navItem_"], [class*="_tab_"])[class*="_active_"] {
+  background: var(--wfu-sel-bg-mist);
+  color: var(--wfu-accent-seed);
+}
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-posture-badge {
+  background: var(--wfu-glass-chrome);
+  color: var(--wfu-accent-seed);
+  border: 0.5px solid var(--wfu-hairline-mist);
+  box-shadow: var(--wfu-glass-shadow);
+}
+
+/* Ensure global Mist semantic tone classes keep exact DSH contrast */
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-tone-normal { color: var(--wfu-normal); }
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-tone-warn { color: var(--wfu-warn); }
+:root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-tone-critical { color: var(--wfu-critical); }

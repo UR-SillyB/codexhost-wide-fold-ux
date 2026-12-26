@@ -2,6 +2,8 @@
 
 const DEFAULTS = Object.freeze({
   activationMode: "auto",      // "auto" | "all-touch" | "always"
+  mistGlassTheme: true,        // DSH Go Mist Glass translucent theme
+  themeAccent: "mist",         // "mist" | "daiqing" | "dusk" | "turquoise" | "amber" | "graphite"
   duoRailMode: "duo-auto",     // "duo-auto" | "always" | "off"
   duoRailSide: "left",         // "left" | "right"
   embedQuotaOrb: true,         // native built-in quota widget inside Duo rail
@@ -21,6 +23,17 @@ const DEFAULTS = Object.freeze({
   edgeSwipeDrawer: true,
   showPostureBadge: false,
 });
+
+// 1:1 calibrated with Android DshAccent presets in Theme.kt
+const DSH_ACCENTS = Object.freeze([
+  { id: "mist", labelZh: "雾蓝", labelEn: "Mist", hex: "#4B67B4" },
+  { id: "daiqing", labelZh: "黛青", labelEn: "Daiqing", hex: "#236185" },
+  { id: "dusk", labelZh: "暮紫", labelEn: "Dusk", hex: "#726291" },
+  { id: "turquoise", labelZh: "松石", labelEn: "Turquoise", hex: "#34766F" },
+  { id: "amber", labelZh: "琥珀", labelEn: "Amber", hex: "#8D6636" },
+  { id: "graphite", labelZh: "石墨", labelEn: "Graphite", hex: "#2C2E32" },
+]);
+const DSH_ACCENT_IDS = DSH_ACCENTS.map(a => a.id);
 
 // Keep browser toolbar motion out of posture and activation decisions.
 const BROWSER_CHROME_PX = 110;
@@ -92,48 +105,60 @@ function svgEl(doc, tag, attrs = {}) {
 function makeIcon(doc, kind) {
   const svg = svgEl(doc, "svg", {
     viewBox: "0 0 20 20",
-    width: 19,
-    height: 19,
+    width: 20,
+    height: 20,
     fill: "none",
     "aria-hidden": "true",
   });
-  const s = { stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" };
+  const s = {
+    stroke: "currentColor",
+    "stroke-width": "1.65",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  };
 
   if (kind === "sidebar") {
     svg.append(
-      svgEl(doc, "rect", { x: 2.75, y: 3.5, width: 14.5, height: 13, rx: 2.75, ...s }),
-      svgEl(doc, "line", { x1: 7.5, y1: 4, x2: 7.5, y2: 16, ...s }),
+      svgEl(doc, "rect", { x: 2.5, y: 3.25, width: 15, height: 13.5, rx: 3.2, ...s }),
+      svgEl(doc, "line", { x1: 7.4, y1: 3.6, x2: 7.4, y2: 16.4, ...s }),
+      svgEl(doc, "line", { x1: 4.5, y1: 7.2, x2: 5.5, y2: 7.2, ...s }),
+      svgEl(doc, "line", { x1: 4.5, y1: 10.1, x2: 5.5, y2: 10.1, ...s }),
     );
   } else if (kind === "expand" || kind === "restore") {
-    const d = kind === "expand" ? "M4 8V4H8M12 4H16V8M16 12V16H12M8 16H4V12"
-      : "M4 8H8V4M12 4V8H16M16 12H12V16M8 16V12H4";
+    const d = kind === "expand"
+      ? "M3.75 7.75V4.5a.75.75 0 0 1 .75-.75h3.25M12.25 3.75h3.25a.75.75 0 0 1 .75.75v3.25M16.25 12.25v3.25a.75.75 0 0 1-.75.75h-3.25M7.75 16.25H4.5a.75.75 0 0 1-.75-.75v-3.25"
+      : "M3.75 7.75H7a.75.75 0 0 0 .75-.75V3.75M12.25 3.75V7a.75.75 0 0 0 .75.75h3.25M16.25 12.25H13a.75.75 0 0 0-.75.75v3.25M7.75 16.25V13a.75.75 0 0 0-.75-.75H3.75";
     svg.append(svgEl(doc, "path", { d, ...s }));
   } else if (kind === "header-peek") {
     svg.append(
-      svgEl(doc, "rect", { x: 2.75, y: 3.5, width: 14.5, height: 13, rx: 2.75, ...s }),
-      svgEl(doc, "line", { x1: 3.25, y1: 7.5, x2: 16.75, y2: 7.5, ...s }),
+      svgEl(doc, "rect", { x: 2.5, y: 3.25, width: 15, height: 13.5, rx: 3.2, ...s }),
+      svgEl(doc, "line", { x1: 2.9, y1: 7.8, x2: 17.1, y2: 7.8, ...s }),
+      svgEl(doc, "line", { x1: 5.5, y1: 5.5, x2: 8.5, y2: 5.5, ...s }),
     );
   } else if (kind === "plus") {
-    svg.append(svgEl(doc, "path", { d: "M10 4.5v11M4.5 10h11", ...s }));
+    svg.append(svgEl(doc, "path", { d: "M10 4.25v11.5M4.25 10h11.5", ...s }));
   } else if (kind === "screenshot") {
     svg.append(
-      svgEl(doc, "path", { d: "M6.5 3.5H4.75A1.75 1.75 0 0 0 3 5.25V7M13.5 3.5h1.75A1.75 1.75 0 0 1 17 5.25V7M6.5 16.5H4.75A1.75 1.75 0 0 1 3 14.75V13M13.5 16.5h1.75A1.75 1.75 0 0 0 17 14.75V13", ...s }),
-      svgEl(doc, "circle", { cx: 10, cy: 10, r: 2.25, ...s }),
+      svgEl(doc, "path", {
+        d: "M6.75 3.25H5A2 2 0 0 0 3 5.25V7M13.25 3.25H15a2 2 0 0 1 2 2V7M6.75 16.75H5a2 2 0 0 1-2-2V13M13.25 16.75H15a2 2 0 0 0 2-2V13",
+        ...s,
+      }),
+      svgEl(doc, "circle", { cx: 10, cy: 10, r: 2.6, ...s }),
     );
   } else if (kind === "voice") {
     svg.append(
-      svgEl(doc, "rect", { x: 7.5, y: 3.25, width: 5, height: 8.5, rx: 2.5, ...s }),
-      svgEl(doc, "path", { d: "M5 9.75a5 5 0 0 0 10 0M10 14.75v2.25M7.75 17h4.5", ...s }),
+      svgEl(doc, "rect", { x: 7.25, y: 2.75, width: 5.5, height: 8.75, rx: 2.75, ...s }),
+      svgEl(doc, "path", { d: "M4.75 9.5a5.25 5.25 0 0 0 10.5 0M10 14.75v2.5M7.25 17.25h5.5", ...s }),
     );
   } else if (kind === "refresh") {
     svg.append(
-      svgEl(doc, "path", { d: "M15.5 10a5.5 5.5 0 1 1-1.35-3.6M15.5 4.2v2.7h-2.7", ...s }),
+      svgEl(doc, "path", { d: "M15.8 10.1a5.8 5.8 0 1 1-1.5-4M15.9 3.6v3h-3", ...s }),
     );
   } else if (kind === "metrics") {
     svg.append(
-      svgEl(doc, "path", { d: "M4.5 14a6.2 6.2 0 1 1 11 0", ...s }),
-      svgEl(doc, "path", { d: "M10 11.5l2.8-3.4", ...s }),
-      svgEl(doc, "circle", { cx: 10, cy: 12, r: 1.2, fill: "currentColor", stroke: "none" }),
+      svgEl(doc, "path", { d: "M3.8 14.2a6.6 6.6 0 1 1 12.4 0", ...s }),
+      svgEl(doc, "path", { d: "M10 12l3-3.6", ...s }),
+      svgEl(doc, "circle", { cx: 10, cy: 12.2, r: 1.35, fill: "currentColor", stroke: "none" }),
     );
   }
   return svg;
@@ -232,7 +257,13 @@ function selectDualRings(windows) {
 
 function appendRingGroup(doc, svg, radius, winObj) {
   const g = svgEl(doc, "g", { class: `wfu-qring-tone-${winObj.tone}` });
-  g.append(svgEl(doc, "circle", { cx: 14, cy: 14, r: radius, class: "wfu-qring-track" }));
+  g.append(svgEl(doc, "circle", {
+    cx: 14,
+    cy: 14,
+    r: radius,
+    class: "wfu-qring-track",
+    "stroke-linecap": "round",
+  }));
   if (winObj.remain > 0) {
     g.append(
       svgEl(doc, "circle", {
@@ -242,6 +273,7 @@ function appendRingGroup(doc, svg, radius, winObj) {
         class: "wfu-qring-arc",
         pathLength: 100,
         "stroke-dasharray": `${winObj.remain} 100`,
+        "stroke-linecap": "round",
         transform: "rotate(-90 14 14)",
       }),
     );
@@ -372,24 +404,67 @@ export function activate(api) {
   };
 
   const bodyMount = api.dom.mount(doc.body);
-  const varsStyle = doc.createElement("style");
-  varsStyle.dataset.wideFoldUx = "vars";
-  bodyMount?.container.append(varsStyle);
-  let lastVarsCss = "";
-  const writeVars = (css) => {
-    if (css === lastVarsCss) return;
-    lastVarsCss = css;
-    varsStyle.textContent = css;
+  // Zero-reparse inline CSS variable writer on :root (avoids <style>.textContent
+  // stylesheet invalidation on Chromium during drawer open/close or posture updates).
+  const WFU_LAYOUT_VARS = [
+    "--wfu-duo-rail-w",
+    "--wfu-split-w",
+    "--wfu-overlay-w",
+    "--wfu-right-overlay-w",
+    "--wfu-qp-left",
+    "--wfu-right-col",
+    "--wfu-composer-max-h",
+  ];
+  const lastLayoutVars = Object.create(null);
+  const writeVars = (vars) => {
+    if (!vars) {
+      for (const prop of WFU_LAYOUT_VARS) {
+        if (lastLayoutVars[prop] !== undefined) {
+          root.style.removeProperty(prop);
+          delete lastLayoutVars[prop];
+        }
+      }
+      return;
+    }
+    for (const prop of WFU_LAYOUT_VARS) {
+      const val = vars[prop];
+      if (val === undefined) {
+        if (lastLayoutVars[prop] !== undefined) {
+          root.style.removeProperty(prop);
+          delete lastLayoutVars[prop];
+        }
+      } else if (lastLayoutVars[prop] !== val) {
+        lastLayoutVars[prop] = val;
+        root.style.setProperty(prop, val);
+      }
+    }
   };
 
-  // In resizes-content browsers the host already tracks the keyboard. Only
-  // compensate for pixels covered in a visual-only resize, never for pinch zoom.
-  const viewportStyle = doc.createElement("style");
-  viewportStyle.dataset.wideFoldUx = "viewport";
-  bodyMount?.container.append(viewportStyle);
-  let viewportCss = "";
+  let lastDarkTheme = null;
+  function syncDarkMark() {
+    const isDark = Boolean(doc.body?.hasAttribute("data-ds-dark-theme"));
+    if (isDark === lastDarkTheme) return;
+    lastDarkTheme = isDark;
+    setMark("dark-theme", isDark);
+  }
+  const darkThemeObserver = new MutationObserver(() => {
+    if (!signal.aborted) syncDarkMark();
+  });
+  if (doc.body) {
+    darkThemeObserver.observe(doc.body, { attributes: true, attributeFilter: ["data-ds-dark-theme"] });
+    syncDarkMark();
+  }
+  signal.addEventListener("abort", () => darkThemeObserver.disconnect(), { once: true });
+
+  // Fast inline CSS-variable updates on :root — avoids reparsing a <style> sheet
+  // with :has() selectors on every single frame of Android IME open/close animation!
   let modalImeActive = false;
+  let composerImeFocused = false;
   let focusOutRaf = 0;
+  let lastVvH = -1;
+  let lastVvTop = -1;
+  let lastInset = -1;
+  let lastHeroVis = "";
 
   function isEditableEl(el) {
     return el instanceof Element && el.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
@@ -403,37 +478,82 @@ export function activate(api) {
 
   function syncModalIme() {
     if (signal.aborted) return;
-    const next = Boolean(currentState.active && getActiveSettingsModal());
-    if (next !== modalImeActive) {
-      modalImeActive = next;
-      setMark("modal-ime", next);
+    const ae = doc.activeElement;
+    const nextModal = Boolean(currentState.active && getActiveSettingsModal());
+    if (nextModal !== modalImeActive) {
+      modalImeActive = nextModal;
+      setMark("modal-ime", nextModal);
     }
-    syncVisualViewport();
+    const nextComposer = Boolean(currentState.active && ae instanceof Element && ae.closest("[data-composer-input]"));
+    if (nextComposer !== composerImeFocused) {
+      composerImeFocused = nextComposer;
+    }
+    // Only schedule viewport sync if a settings modal is open or visualViewport
+    // actually has a non-zero keyboard occlusion inset (skips no-op rAF on Android adjustResize).
+    const inset = vv ? Math.max(0, Math.round(win.innerHeight - vv.height - vv.offsetTop)) : 0;
+    if (modalImeActive || inset > 1 || lastInset > 0 || lastVvTop > 0) {
+      scheduleViewportSync();
+    }
+  }
+
+  let imeTargetEl = null;
+  function clearScopedImeVars() {
+    if (imeTargetEl) {
+      imeTargetEl.style.removeProperty("--wfu-occluded");
+      imeTargetEl.style.removeProperty("--wfu-visual-height");
+      imeTargetEl.style.removeProperty("--wfu-hero-visibility");
+      imeTargetEl = null;
+    }
+    lastInset = 0;
+    lastVvH = -1;
+    lastHeroVis = "";
   }
 
   function syncVisualViewport() {
-    let css = "";
-    if (currentState.active && vv && Math.abs(vv.scale - 1) < 0.01) {
-      const ae = doc.activeElement;
-      const composerFocused = Boolean(ae instanceof Element && ae.closest("[data-composer-input]"));
-      const modalFocused = Boolean(modalImeActive || getActiveSettingsModal());
-      const vvH = Math.round(vv.height);
-      const vvTop = Math.max(0, Math.round(vv.offsetTop));
-      const inset = Math.round(win.innerHeight - vv.height - vv.offsetTop);
-      if (settings.keyboardSlim && composerFocused && inset > 1) {
-        css += `[data-cx-region="conversation"]:has([data-composer-input]:focus) {` +
-          `--wfu-visual-height:${vvH}px;--wfu-occluded:${inset}px;` +
-          `--wfu-hero-visibility:${vvH <= 294 ? "hidden" : "visible"};}`;
+    if (!currentState.active || !vv || Math.abs(vv.scale - 1) >= 0.01) {
+      if (lastInset > 0 || imeTargetEl) clearScopedImeVars();
+      if (lastVvTop > 0) {
+        lastVvTop = 0;
+        root.style.removeProperty("--wfu-modal-vv-top");
+        root.style.removeProperty("--wfu-modal-vv-h");
       }
-      if (modalFocused && (win.innerHeight - vv.height > 1 || vvTop > 1)) {
-        css += `:root[data-cx-ext-wide-fold-ux-modal-ime] body > :has(> [data-shortcut-modal="settings"]),` +
-          `:root[data-cx-ext-wide-fold-ux-modal-ime] body > :has(> [role="dialog"][aria-modal="true"]:not([data-phone-drawer])){` +
-          `--wfu-modal-vv-top:${vvTop}px;--wfu-modal-vv-h:${vvH}px;}`;
-      }
+      return;
     }
-    if (viewportCss === css) return;
-    viewportCss = css;
-    viewportStyle.textContent = css;
+    const vvH = Math.round(vv.height);
+    const vvTop = Math.max(0, Math.round(vv.offsetTop));
+    const inset = Math.max(0, Math.round(win.innerHeight - vv.height - vv.offsetTop));
+    if (settings.keyboardSlim && composerImeFocused && inset > 1 && centerEl) {
+      // Scope IME vars to centerEl instead of :root so Blink never invalidates
+      // inherited custom properties across the sidebar & full document tree.
+      if (imeTargetEl && imeTargetEl !== centerEl) clearScopedImeVars();
+      imeTargetEl = centerEl;
+      if (vvH !== lastVvH) {
+        lastVvH = vvH;
+        imeTargetEl.style.setProperty("--wfu-visual-height", `${vvH}px`);
+      }
+      if (inset !== lastInset) {
+        lastInset = inset;
+        imeTargetEl.style.setProperty("--wfu-occluded", `${inset}px`);
+      }
+      const heroVis = vvH <= 294 ? "hidden" : "visible";
+      if (heroVis !== lastHeroVis) {
+        lastHeroVis = heroVis;
+        imeTargetEl.style.setProperty("--wfu-hero-visibility", heroVis);
+      }
+    } else if (lastInset > 0 || imeTargetEl) {
+      clearScopedImeVars();
+    }
+    if (modalImeActive && (win.innerHeight - vv.height > 1 || vvTop > 1)) {
+      if (vvTop !== lastVvTop) {
+        lastVvTop = vvTop;
+        root.style.setProperty("--wfu-modal-vv-top", `${vvTop}px`);
+      }
+      root.style.setProperty("--wfu-modal-vv-h", `${vvH}px`);
+    } else if (lastVvTop > 0) {
+      lastVvTop = 0;
+      root.style.removeProperty("--wfu-modal-vv-top");
+      root.style.removeProperty("--wfu-modal-vv-h");
+    }
   }
 
   doc.addEventListener("focusin", () => {
@@ -447,7 +567,8 @@ export function activate(api) {
   doc.addEventListener("focusout", () => {
     if (!currentState.active) return;
     if (!modalImeActive) {
-      syncVisualViewport();
+      composerImeFocused = false;
+      if (lastInset > 0 || imeTargetEl) scheduleViewportSync();
       return;
     }
     if (focusOutRaf) return;
@@ -1181,6 +1302,57 @@ export function activate(api) {
     }
   }
 
+  function buildAccentStrip(zh) {
+    const strip = doc.createElement("div");
+    strip.className = "wfu-accent-strip";
+    strip.setAttribute("role", "group");
+    strip.setAttribute("aria-label", zh ? "雾蓝玻璃配色预设" : "Mist Glass accent preset");
+    strip.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);";
+
+    const lbl = doc.createElement("span");
+    lbl.className = "wfu-accent-strip-lbl";
+    lbl.textContent = zh ? "配色" : "Accent";
+    lbl.style.cssText = "font-size:11px;opacity:0.68;white-space:nowrap;";
+
+    const dots = doc.createElement("div");
+    dots.className = "wfu-accent-dots";
+    dots.style.cssText = "display:flex;align-items:center;gap:7px;";
+
+    for (const accent of DSH_ACCENTS) {
+      const selected = settings.mistGlassTheme && settings.themeAccent === accent.id;
+      const dot = doc.createElement("button");
+      dot.type = "button";
+      dot.className = selected ? "wfu-accent-dot is-active" : "wfu-accent-dot";
+      dot.dataset.accent = accent.id;
+      dot.setAttribute("aria-pressed", String(selected));
+      dot.setAttribute("aria-label", zh ? `${accent.labelZh}（${accent.labelEn}）` : accent.labelEn);
+      dot.title = zh ? accent.labelZh : accent.labelEn;
+      dot.style.cssText =
+        `width:16px;height:16px;padding:0;border-radius:999px;cursor:pointer;` +
+        `border:${selected ? "2px solid currentColor" : "1.5px solid rgba(255,255,255,0.45)"};` +
+        `background:${accent.hex};` +
+        `box-shadow:${selected ? `0 0 0 2px color-mix(in srgb,${accent.hex} 38%,transparent)` : "none"};` +
+        `transition:transform 120ms ease,box-shadow 120ms ease;`;
+      dot.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const next = { ...settings, themeAccent: accent.id, mistGlassTheme: true };
+        settings.themeAccent = accent.id;
+        settings.mistGlassTheme = true;
+        if (typeof api.storage?.set === "function") {
+          void Promise.resolve(api.storage.set(next)).catch(() => { /* Keep local state if host rejects. */ });
+        }
+        update();
+        if (quotaPopoverOpen) renderQuotaPopover();
+        if (statsPopoverOpen) renderStatsPopover();
+      });
+      dots.append(dot);
+    }
+
+    strip.append(lbl, dots);
+    return strip;
+  }
+
   function renderQuotaPopover() {
     if (!quotaPopoverOpen || !bodyMount?.container) {
       if (quotaPopoverEl) {
@@ -1284,7 +1456,7 @@ export function activate(api) {
       }
     }
 
-    quotaPopoverEl.append(header, list);
+    quotaPopoverEl.append(header, list, buildAccentStrip(zh));
     if (scrollTop) list.scrollTop = scrollTop;
     if (keepFocus) refreshBtn.focus({preventScroll:true});
   }
@@ -2601,12 +2773,15 @@ export function activate(api) {
         "aria-hidden": "true",
       });
       const g = svgEl(doc, "g", { class: `wfu-qring-tone-${tone}` });
-      g.append(svgEl(doc, "circle", { cx: 14, cy: 14, r: 12, class: "wfu-qring-track" }));
+      g.append(svgEl(doc, "circle", {
+        cx: 14, cy: 14, r: 12, class: "wfu-qring-track", "stroke-linecap": "round",
+      }));
       if (pct > 0) {
         g.append(svgEl(doc, "circle", {
           cx: 14, cy: 14, r: 12, class: "wfu-qring-arc",
           pathLength: 100,
           "stroke-dasharray": `${Math.max(2, Math.round(pct))} 100`,
+          "stroke-linecap": "round",
           transform: "rotate(-90 14 14)",
         }));
       }
@@ -2645,7 +2820,7 @@ export function activate(api) {
       return;
     }
     const taskTitle = activeSession?.title?.trim() || (zh ? "当前会话统计" : "Session metrics");
-    const popKey = JSON.stringify([zh, taskTitle, entries]);
+    const popKey = JSON.stringify([zh, taskTitle, settings.mistGlassTheme, settings.themeAccent, entries]);
     if (statsPopoverEl && statsPopoverEl.isConnected && popKey === lastStatsPopoverKey) return;
     lastStatsPopoverKey = popKey;
     if (!statsPopoverEl) {
@@ -2719,7 +2894,7 @@ export function activate(api) {
       list.append(grid);
     }
 
-    statsPopoverEl.append(header, list);
+    statsPopoverEl.append(header, list, buildAccentStrip(zh));
   }
 
   function renderStats() {
@@ -2763,7 +2938,7 @@ export function activate(api) {
     renderStats();
   }
 
-  function syncRailButtonStates() {
+  function syncRailButtonStates(lightweight = false) {
     if (!railBtns || signal.aborted || !currentState.active) return;
     const setActive = (el, on) => {
       if (el.getAttribute("aria-pressed") !== String(Boolean(on))) el.setAttribute("aria-pressed", String(Boolean(on)));
@@ -2774,6 +2949,7 @@ export function activate(api) {
       : isPhoneDrawerOpen();
     setActive(railBtns.sidebarBtn, drawerOpen);
     setActive(railBtns.peekBtn, headerPeekOpen);
+    if (lightweight) return;
 
     const toolbar = currentState.railComposerActions && doc.querySelector("[data-composer-toolbar]");
     const nativePlus = toolbar ? findComposerBtn("plus", toolbar) : null;
@@ -2884,11 +3060,14 @@ export function activate(api) {
   let observedTopbar = null;
 
   let railRaf = 0;
-  function scheduleRailSync() {
+  function scheduleRailSync(lightweight = false) {
     if (signal.aborted || railRaf || !currentState.active) return;
     railRaf = win.requestAnimationFrame(() => {
       railRaf = 0;
-      syncRailButtonStates();
+      const drawerBusy = lightweight || Boolean(
+        overlayDrag?.locked || settling || activeMarks.has("drawer-dragging") || activeMarks.has("right-dragging")
+      );
+      syncRailButtonStates(drawerBusy);
     });
   }
   const toolbarObserver = new MutationObserver(records => {
@@ -2962,7 +3141,7 @@ export function activate(api) {
     });
   }
   const drawerStateObserver = new MutationObserver(() => {
-    scheduleRailSync();
+    scheduleRailSync(true);
     syncPhoneMotion();
   });
   let observedDrawerEl = null;
@@ -3051,6 +3230,37 @@ export function activate(api) {
   }
 
   let rafId = 0;
+  let deferredSyncTimer = 0;
+  function clearDeferredSync() {
+    if (!deferredSyncTimer) return;
+    win.clearTimeout(deferredSyncTimer);
+    timers.delete(deferredSyncTimer);
+    deferredSyncTimer = 0;
+  }
+  function runHeavyDomSync(activating) {
+    if (signal.aborted || !currentState.active) return;
+    renderRailTasks();
+    renderQuotaRail();
+    syncRailButtonStates(false);
+    syncOverlaySlotObserver();
+    syncActiveTask();
+    syncDock();
+    syncToolSizeButton();
+    if (activating) scheduleMenus(true);
+    else scheduleVisibleMenus();
+  }
+  function scheduleDeferredDomSync(delayMs = 210) {
+    clearDeferredSync();
+    deferredSyncTimer = later(() => {
+      deferredSyncTimer = 0;
+      if (signal.aborted || !currentState.active) return;
+      if (overlayDrag?.locked || settling) {
+        scheduleDeferredDomSync(140);
+        return;
+      }
+      runHeavyDomSync(false);
+    }, delayMs);
+  }
   function scheduleUpdate() {
     if (rafId || signal.aborted) return;
     rafId = win.requestAnimationFrame(() => {
@@ -3060,6 +3270,7 @@ export function activate(api) {
   }
 
   function deactivateLayout() {
+    clearDeferredSync();
     clearPhoneHandoff();
     unlockDragTouchMove();
     clearOpenPendingTimer();
@@ -3260,6 +3471,10 @@ export function activate(api) {
       (effectiveSidebarMode === "overlay" || effectiveSidebarMode === "split");
     const floatingToggle = usesHiddenRail && sidebarCollapsed && !duoRailActive;
 
+    const prevSidebarOpen = currentState.sidebarOpen;
+    const prevRightbarOpen = currentState.rightbarOpen;
+    const drawerJustToggled = !activating && (sidebarOpen !== prevSidebarOpen || rightbarOpen !== prevRightbarOpen);
+
     currentState = {
       active: true,
       sizeClass,
@@ -3288,7 +3503,7 @@ export function activate(api) {
         (movingSide === "right" ? !overlayRightbar : moving.phoneBody ? !isPhoneAttr :
           !desktopShell || effectiveSidebarMode !== (moving.split ? "split" : "overlay")) ||
         (!moving.openPending && !overlayOpen(movingSide)))) clearOverlayDragState();
-    if (!rightbarOpen && !sidebarOpen && !overlayDrag && !settling) {
+    if (!drawerJustToggled && !rightbarOpen && !sidebarOpen && !overlayDrag && !settling) {
       if (root.scrollLeft) root.scrollLeft = 0;
       if (doc.body.scrollLeft) doc.body.scrollLeft = 0;
       if (centerEl?.scrollLeft) centerEl.scrollLeft = 0;
@@ -3300,6 +3515,10 @@ export function activate(api) {
       }
     }
     setMark("on", true);
+    setMark("mist-glass", settings.mistGlassTheme);
+    for (const id of DSH_ACCENT_IDS) {
+      setMark(`accent-${id}`, settings.mistGlassTheme && settings.themeAccent === id);
+    }
     setMark("sc-compact", sizeClass === "compact");
     setMark("sc-regular", sizeClass === "regular");
     setMark("outer-portrait", posture === "outer-portrait");
@@ -3383,17 +3602,15 @@ export function activate(api) {
         : 0;
     const popoverLeftPx = settings.duoRailSide === "left" ? splitOffset + DUO_RAIL_WIDTH + 8 : 12;
 
-    writeVars(
-      `:root{` +
-        `--wfu-duo-rail-w:${DUO_RAIL_WIDTH}px;` +
-        `--wfu-split-w:${hingeSidebarCss};` +
-        `--wfu-overlay-w:${overlayW}px;` +
-        `--wfu-right-overlay-w:${rightOverlayW}px;` +
-        `--wfu-qp-left:${popoverLeftPx}px;` +
-        `--wfu-right-col:${rightCol};` +
-        `--wfu-composer-max-h:${composerMaxH}px;` +
-        `}`,
-    );
+    writeVars({
+      "--wfu-duo-rail-w": `${DUO_RAIL_WIDTH}px`,
+      "--wfu-split-w": hingeSidebarCss,
+      "--wfu-overlay-w": `${overlayW}px`,
+      "--wfu-right-overlay-w": `${rightOverlayW}px`,
+      "--wfu-qp-left": `${popoverLeftPx}px`,
+      "--wfu-right-col": rightCol,
+      "--wfu-composer-max-h": `${composerMaxH}px`,
+    });
 
     if (!duoRailActive || !settings.embedQuotaOrb || (sidebarOpen && effectiveSidebarMode === "overlay") || (rightbarOpen && overlayRightbar)) closeQuotaPopover();
     if (!duoRailActive || (sidebarOpen && effectiveSidebarMode === "overlay") || (rightbarOpen && overlayRightbar)) closeStatsPopover();
@@ -3401,15 +3618,20 @@ export function activate(api) {
       void fetchLiveQuotas(false);
     }
 
-    renderRailTasks();
-    renderQuotaRail();
-    syncRailButtonStates();
-    syncOverlaySlotObserver();
-    syncActiveTask();
-    syncDock();
-    syncToolSizeButton();
-    if (activating) scheduleMenus(true);
-    else scheduleVisibleMenus();
+    // Keep frame 1 of drawer open/close glides free of expensive DOM scans &
+    // localStorage reads so 90/120Hz animations never hit a slow UI-thread spike.
+    const drawerAnimating = !activating && (
+      drawerJustToggled ||
+      Boolean(overlayDrag?.locked || settling || activeMarks.has("drawer-dragging") || activeMarks.has("right-dragging"))
+    );
+    if (drawerAnimating) {
+      syncRailButtonStates(true);
+      syncToolSizeButton();
+      scheduleDeferredDomSync(210);
+    } else {
+      clearDeferredSync();
+      runHeavyDomSync(activating);
+    }
     syncBadge(w, h);
   }
 
@@ -3821,6 +4043,11 @@ export function activate(api) {
         }
         d.mask.click();
         syncPhoneMotion();
+        // React commits the click & starts host WAAPI on the next frame; resync once more
+        // so the close animation starts smoothly from releaseFrames with zero snap-back jump.
+        win.requestAnimationFrame(() => {
+          if (!signal.aborted) syncPhoneMotion();
+        });
       }
       return;
     }
@@ -4051,6 +4278,14 @@ export function activate(api) {
           return;
         }
         if (drawerOpen) return;
+        // Universal non-blocking left-open safety net on phoneShell:
+        // CodexHost's native phone drawer rejects non-edge starts (x > 28px) on buttons, links,
+        // labels, tool/thinking rows, or overflow-x containers (even when scrollLeft === 0!).
+        // Track right-swipes passively; if native drawer claims the stage we stand down instantly,
+        // otherwise open the sidebar smoothly once horizontal right travel is unambiguous.
+        if (!owner && !rightOpen) {
+          fullSwipe = {...start, phone:true, phoneLeftFallback:true, from:null, t0:e.timeStamp, maxAbsDy:0};
+        }
         if (currentState.nativeTools && !rightOpen) {
           // CodexHost's native phone rightbar rejects non-edge starts on buttons/links/labels.
           // Let wide-fold-ux open cleanly in those cases instead of dropping the swipe.
@@ -4126,6 +4361,30 @@ export function activate(api) {
       const t = e.touches[0];
       if (t?.identifier !== fullSwipe.id) return;
       fullSwipe.maxAbsDy = Math.max(fullSwipe.maxAbsDy, Math.abs(t.clientY - fullSwipe.y0));
+      if (fullSwipe.phoneLeftFallback) {
+        const stageOwner = centerEl.closest("[data-phone-stage]")?.dataset.phoneStageActive;
+        if (stageOwner || !appEl.hasAttribute("data-sidebar-collapsed") || nativeRightOpen()) {
+          // Native phone gesture already claimed the swipe — stand down with zero interference!
+          fullSwipe = null;
+          return;
+        }
+        const dx = t.clientX - fullSwipe.x0;
+        // Left-swipe belongs to rightbar; cancel left fallback immediately.
+        if (dx < -DRAG_H_SLOP) {
+          fullSwipe = null;
+          return;
+        }
+        // Trigger sidebar open responsively mid-swipe once native clearly ignored this target
+        // (e.g. tool call button, thinking row, link, label, code block at scrollLeft=0).
+        if (dx >= 42 && dx >= Math.max(fullSwipe.maxAbsDy * 1.35, 42) &&
+            fullSwipe.target.isConnected && !isSwipeBlockedByOverlayOrSelection() &&
+            !hasHorizontalScroller(fullSwipe.target, appEl, dx)) {
+          fullSwipe = null;
+          suppressClickUntil = win.performance.now() + 300;
+          toggleNativeSidebar();
+          return;
+        }
+      }
       if (fullSwipe.phone && fullSwipe.from && !fullSwipe.resumed) {
         const dx = (t.clientX - fullSwipe.x0) * (fullSwipe.from === "left" ? -1 : 1);
         if (dx > Math.max(fullSwipe.maxAbsDy * 1.25, DRAG_H_SLOP)) {
@@ -4179,14 +4438,20 @@ export function activate(api) {
       const dx = t.clientX - s.x0;
       const dy = t.clientY - s.y0;
       const dt = e.timeStamp - s.t0;
-      if (Math.abs(dx) < SWIPE_TRIGGER_PX || (dt > 750 && Math.abs(dx) < layoutWidth * 0.4)) return;
+      const minTriggerPx = s.phoneLeftFallback ? 32 : SWIPE_TRIGGER_PX;
+      if (Math.abs(dx) < minTriggerPx || (dt > 750 && Math.abs(dx) < layoutWidth * 0.4)) return;
       if (Math.abs(dx) < Math.max(Math.abs(dy), s.maxAbsDy * 0.85) * 1.25) return;
-      const allowEdgeDx = s.closeDockedRight && dx > 0 ? dx : 0;
+      const allowEdgeDx = (s.closeDockedRight || s.phoneLeftFallback) && dx > 0 ? dx : 0;
       if (!s.target.isConnected || isSwipeBlockedByOverlayOrSelection() || (!s.fromRightEdge && hasHorizontalScroller(s.target, appEl, allowEdgeDx))) return;
 
       if (s.closeDockedRight) {
         if (dx > 0 && nativeRightOpen()) setNativeRightOpen(false);
         else return;
+      } else if (s.phoneLeftFallback) {
+        if (dx > 0 && appEl.hasAttribute("data-sidebar-collapsed") && !nativeRightOpen() &&
+            !centerEl.closest("[data-phone-stage]")?.dataset.phoneStageActive) {
+          toggleNativeSidebar();
+        } else return;
       } else if (s.phone) return finishPhoneHandoff(s, dx);
       else if (dx < 0 && s.drawerOpen) closeExpandedDesktopSidebar();
       else if (dx > 0 && !s.drawerOpen && !nativeRightOpen()) openCollapsedDesktopSidebar();
@@ -4290,16 +4555,14 @@ export function activate(api) {
       return;
     }
     // Shrinking and restoring an existing viewport changes neither posture
-    // nor the rail. CSS handles each height as it comes in, without a trailing
-    // timer, repeated DOM scans or a second resize after the keyboard settles.
+    // nor the rail. Coalesce window.resize + visualViewport.resize to 1 rAF
+    // so Android IME slide animation never runs double layout/style passes per frame.
     const base = baselineHeights.get(getWidthBucket(w)) || 0;
     const height = win.innerHeight;
     if (!modalImeActive && (!currentState.active || height > base + BROWSER_CHROME_PX)) {
       scheduleUpdate();
     } else {
-      // Update immediately in the same frame so composer/UI follows keyboard motion crisply.
-      syncVisualViewport();
-      if (settings.showPostureBadge) syncBadge(w, vv?.height ?? height);
+      scheduleViewportSync();
     }
     scheduleVisibleMenus();
   };
@@ -4315,8 +4578,7 @@ export function activate(api) {
   vv?.addEventListener("resize", onViewportResize, passiveOpts);
   vv?.addEventListener("scroll", () => {
     if (currentState.active && !signal.aborted) {
-      syncVisualViewport();
-      if (settings.showPostureBadge) syncBadge(win.innerWidth, vv?.height ?? win.innerHeight);
+      scheduleViewportSync();
     }
     scheduleVisibleMenus();
   }, passiveOpts);
@@ -4387,6 +4649,12 @@ export function activate(api) {
     if (!values || typeof values !== "object") return;
     if (["auto", "all-touch", "always"].includes(values.activationMode)) {
       settings.activationMode = values.activationMode;
+    }
+    if (typeof values.mistGlassTheme === "boolean") {
+      settings.mistGlassTheme = values.mistGlassTheme;
+    }
+    if (DSH_ACCENT_IDS.includes(values.themeAccent)) {
+      settings.themeAccent = values.themeAccent;
     }
     if (["duo-auto", "always", "off"].includes(values.duoRailMode)) {
       settings.duoRailMode = values.duoRailMode;
