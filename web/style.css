@@ -1,0 +1,3020 @@
+/* Wide Fold UX · scoped host overrides and extension controls */
+
+/* ---------- 0. Design Tokens & Density Presets ---------- */
+:root[data-cx-ext-wide-fold-ux-on] {
+  --wfu-duo-rail-w: 48px;
+  --wfu-rail-btn: 40px;
+  --wfu-rail-glyph: 19px;
+  --wfu-orb-hit: 36px;
+  --wfu-side-btn: 34px;
+  --wfu-side-primary: 34px;
+  --wfu-toolbar-glyph: 14px;
+  --wfu-topbar-h: 42px;
+  --wfu-row-h: 44px;
+  --wfu-section-h: 32px;
+  --wfu-sidebar-font: 14.5px;
+  --wfu-chat-font: 15.5px;
+  --wfu-chat-lh: 1.62;
+  --wfu-composer-pad-top: 6px;
+  --wfu-composer-pad-bot: 4px;
+  --wfu-input-min-h: 26px;
+  --wfu-toolbar-h: 40px;
+  --wfu-toolbar-btn-h: 38px;
+  --wfu-toolbar-icon-w: 38px;
+  --wfu-menu-item-h: 38px;
+  --wfu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wfu-glide: cubic-bezier(0.28, 0.32, 0.66, 0.98);
+  --wfu-hairline: color-mix(in srgb, var(--dsw-alias-border-l2, rgb(0 0 0 / 0.1)) 75%, transparent);
+  --wfu-sel-bg: color-mix(in srgb, var(--dsw-alias-brand-primary, #007aff) 10%, transparent);
+  --wfu-rail-bg: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-1, #f5f6f8));
+  --wfu-rail-btn-hover: var(--dsw-alias-interactive-bg-hover, rgb(0 0 0 / 0.06));
+  --wfu-rail-btn-active-bg: color-mix(in srgb, var(--dsw-alias-brand-primary, #007aff) 14%, transparent);
+  --wfu-rail-btn-active-fg: var(--dsw-alias-brand-primary, #007aff);
+  --wfu-scrim-bg: rgb(15 17 21 / 0.28);
+  --wfu-drawer-shadow: 0 4px 16px rgb(0 0 0 / 0.14), 0 0 0 0.5px var(--dsw-alias-border-l2, rgb(0 0 0 / 0.1));
+  --wfu-menu-shadow: 0 6px 20px rgb(0 0 0 / 0.14), 0 0 0 0.5px var(--dsw-alias-border-l2, rgb(0 0 0 / 0.12));
+  --wfu-card-surface: var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-1, #f6f7f9));
+  --wfu-card-border: var(--dsw-alias-border-l2, rgb(0 0 0 / 0.1));
+  --wfu-pill-bg: var(--dsw-alias-bg-layer-1, #f3f4f6);
+  --wfu-pill-border: var(--dsw-alias-border-l2, rgb(0 0 0 / 0.12));
+  --wfu-tone-normal: #229a5b;
+  --wfu-tone-warn: #c77d0a;
+  --wfu-tone-critical: #d63b34;
+  --wfu-tone-muted: rgb(120 124 134 / 0.45);
+  --wfu-ring-track: rgb(15 23 42 / 0.1);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] {
+  --wfu-sidebar-font: 15px;
+  --wfu-chat-font: 16px;
+  --wfu-chat-lh: 1.65;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] body[data-ds-dark-theme] {
+  --wfu-hairline: color-mix(in srgb, var(--dsw-alias-border-l1, rgb(255 255 255 / 0.12)) 80%, transparent);
+  --wfu-sel-bg: color-mix(in srgb, var(--dsw-alias-brand-primary, #0a84ff) 18%, transparent);
+  --wfu-rail-bg: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-layer-1, #1a1b1f));
+  --wfu-rail-btn-hover: var(--dsw-alias-interactive-bg-hover, rgb(255 255 255 / 0.09));
+  --wfu-rail-btn-active-bg: color-mix(in srgb, var(--dsw-alias-brand-primary, #0a84ff) 22%, transparent);
+  --wfu-rail-btn-active-fg: var(--dsw-alias-brand-primary, #4da3ff);
+  --wfu-scrim-bg: rgb(0 0 0 / 0.5);
+  --wfu-drawer-shadow: 0 6px 20px rgb(0 0 0 / 0.42), 0 0 0 0.5px var(--dsw-alias-border-l1, rgb(255 255 255 / 0.12));
+  --wfu-menu-shadow: 0 8px 22px rgb(0 0 0 / 0.44), 0 0 0 0.5px var(--dsw-alias-border-l1, rgb(255 255 255 / 0.14));
+  --wfu-card-surface: var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-1, #242529));
+  --wfu-card-border: var(--dsw-alias-border-l1, rgb(255 255 255 / 0.12));
+  --wfu-pill-bg: var(--dsw-alias-bg-layer-2, #26272b);
+  --wfu-pill-border: var(--dsw-alias-border-l1, rgb(255 255 255 / 0.14));
+  --wfu-tone-normal: #34c77b;
+  --wfu-tone-warn: #e8aa35;
+  --wfu-tone-critical: #f06059;
+  --wfu-tone-muted: rgb(255 255 255 / 0.28);
+  --wfu-ring-track: rgb(255 255 255 / 0.12);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-density-compact] {
+  --wfu-topbar-h: 38px;
+  --wfu-row-h: 36px;
+  --wfu-section-h: 26px;
+  --wfu-chat-font: 14.5px;
+  --wfu-chat-lh: 1.56;
+  --wfu-composer-pad-top: 5px;
+  --wfu-composer-pad-bot: 3px;
+  --wfu-input-min-h: 24px;
+  --wfu-toolbar-h: 38px;
+  --wfu-toolbar-btn-h: 36px;
+  --wfu-toolbar-icon-w: 36px;
+  --wfu-menu-item-h: 35px;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-density-comfortable] {
+  --wfu-topbar-h: 46px;
+  --wfu-row-h: 48px;
+  --wfu-section-h: 34px;
+  --wfu-chat-font: 16.5px;
+  --wfu-chat-lh: 1.68;
+  --wfu-composer-pad-top: 7px;
+  --wfu-composer-pad-bot: 5px;
+  --wfu-input-min-h: 28px;
+  --wfu-toolbar-h: 44px;
+  --wfu-toolbar-btn-h: 42px;
+  --wfu-toolbar-icon-w: 42px;
+  --wfu-menu-item-h: 42px;
+}
+
+/* Unfolded controls share a single size scale. The rail itself stays 48px. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] {
+  --wfu-side-btn: 40px;
+  --wfu-side-primary: 44px;
+  --wfu-side-glyph: 20px;
+  --wfu-quick-h: 52px;
+  --wfu-rail-btn: 44px;
+  --wfu-rail-glyph: 22px;
+  --wfu-orb-hit: 40px;
+  --wfu-toolbar-glyph: 18px;
+  --wfu-menu-item-h: 42px;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular][data-cx-ext-wide-fold-ux-density-compact] {
+  --wfu-side-btn: 36px;
+  --wfu-side-primary: 38px;
+  --wfu-side-glyph: 18px;
+  --wfu-quick-h: 46px;
+  --wfu-rail-btn: 40px;
+  --wfu-rail-glyph: 20px;
+  --wfu-toolbar-glyph: 16px;
+  --wfu-menu-item-h: 38px;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular][data-cx-ext-wide-fold-ux-density-comfortable] {
+  --wfu-side-btn: 44px;
+  --wfu-side-primary: 46px;
+  --wfu-side-glyph: 22px;
+  --wfu-quick-h: 56px;
+  --wfu-toolbar-glyph: 20px;
+  --wfu-menu-item-h: 44px;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] {
+  --wfu-topbar-h: calc(var(--wfu-side-btn) + 8px);
+  --wfu-section-h: var(--wfu-side-btn);
+  --wfu-toolbar-h: calc(var(--wfu-side-primary) + 2px);
+  --wfu-toolbar-btn-h: var(--wfu-side-primary);
+  --wfu-toolbar-icon-w: var(--wfu-side-primary);
+}
+
+:root[data-cx-ext-wide-fold-ux-on],
+:root[data-cx-ext-wide-fold-ux-on] body,
+:root[data-cx-ext-wide-fold-ux-on] #root,
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-region="app"] {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none !important;
+  overscroll-behavior-x: none !important;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-region="app"] {
+  background: var(--dsw-alias-bg-base) !important;
+  overflow: hidden !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-layout-center-col] {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-phone-shell] [data-cx-region="app"] {
+  grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
+}
+
+/* ---------- 1. Unified Duo Side Rail (Nav + Built-in Quota Rings + Composer Actions) ---------- */
+.wfu-rail-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 22;
+  container: wfu-rail / size;
+}
+
+.wfu-duo-rail {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--wfu-duo-rail-w, 48px);
+  box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 4px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--wfu-rail-bg);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  contain: layout style paint;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-duo-rail {
+  display: flex;
+  right: 0;
+  left: auto;
+  padding-right: calc(env(safe-area-inset-right, 0px) + 4px);
+  border-left: 0.5px solid var(--wfu-hairline);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-left] .wfu-duo-rail {
+  display: flex;
+  left: 0;
+  right: auto;
+  padding-left: calc(env(safe-area-inset-left, 0px) + 4px);
+  border-right: 0.5px solid var(--wfu-hairline);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] [data-layout-center-col] {
+  box-sizing: border-box !important;
+  padding-right: var(--wfu-duo-rail-w, 48px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-left] [data-layout-center-col] {
+  box-sizing: border-box !important;
+  padding-left: var(--wfu-duo-rail-w, 48px) !important;
+}
+
+.wfu-rail-group {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.wfu-rail-group[hidden] {
+  display: none !important;
+}
+
+.wfu-rail-divider {
+  width: 22px;
+  height: 1px;
+  margin-bottom: 2px;
+  background: var(--wfu-hairline);
+  border-radius: 1px;
+}
+
+.wfu-rail-btn {
+  width: var(--wfu-rail-btn);
+  height: var(--wfu-rail-btn);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #5a5d66);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 100ms ease, color 100ms ease, transform 85ms var(--wfu-ease);
+}
+
+.wfu-rail-btn > svg, .wfu-sidebar-trigger > svg {
+  width: var(--wfu-rail-glyph);
+  height: var(--wfu-rail-glyph);
+}
+
+.wfu-rail-btn[hidden] {
+  display: none !important;
+}
+
+.wfu-rail-btn:hover,
+.wfu-rail-btn:active {
+  background: var(--wfu-rail-btn-hover);
+  color: var(--dsw-alias-label-primary, #111);
+}
+
+.wfu-rail-btn:active {
+  transform: scale(0.9);
+}
+
+.wfu-rail-btn.wfu-rail-active {
+  background: var(--wfu-rail-btn-active-bg);
+  color: var(--wfu-rail-btn-active-fg);
+}
+
+.wfu-rail-btn[data-rail-action="plus"] {
+  background: var(--wfu-pill-bg);
+  color: var(--dsw-alias-label-primary, #111);
+  box-shadow: 0 0 0 0.5px var(--wfu-pill-border);
+}
+
+.wfu-rail-btn[data-rail-action="plus"].wfu-rail-active {
+  background: var(--wfu-rail-btn-active-bg);
+  color: var(--wfu-rail-btn-active-fg);
+  box-shadow: none;
+}
+
+/* ---------- 1B. Built-in Live Quota Gauge & Compact Task Rings Inside Duo Rail ---------- */
+/* Completely hide CodexHost's floating orb when our native rail quota widget is active */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-embed-quota]
+  [class*="_viewportAnchor_"] {
+  display: none !important;
+}
+
+.wfu-rail-mid {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+/* Compact running & recent task rings (CodexHost ThreadTreeRing / 简洁 style) */
+.wfu-rail-tasks {
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 2px 0;
+}
+
+.wfu-rail-tasks[hidden],
+.wfu-rail-tasks-sep[hidden] {
+  display: none !important;
+}
+
+.wfu-rail-tasks-sep {
+  flex: none;
+  margin: 1px 0;
+}
+
+.wfu-rail-task-btn {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #5a5d66);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 100ms ease, transform 85ms var(--wfu-ease);
+}
+
+.wfu-rail-task-btn:hover,
+.wfu-rail-task-btn:active {
+  background: var(--wfu-rail-btn-hover);
+}
+
+.wfu-rail-task-btn:active {
+  transform: scale(0.92);
+}
+
+.wfu-rail-task-btn.wfu-rail-task-active {
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #007aff) 8%, transparent);
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--dsw-alias-state-business-primary, #007aff) 22%, transparent);
+  color: var(--dsw-alias-label-primary, #111);
+}
+
+:root[data-cx-ext-wide-fold-ux-on] body[data-ds-dark-theme] .wfu-rail-task-btn.wfu-rail-task-active {
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4da3ff) 12%, transparent);
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--dsw-alias-state-business-primary, #4da3ff) 26%, transparent);
+  color: var(--dsw-alias-label-primary, #f5f5f7);
+}
+
+.wfu-rail-task-btn.wfu-rail-task-active::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -2px;
+  width: 2px;
+  height: 12px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #007aff) 65%, transparent);
+  pointer-events: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-rail-task-btn.wfu-rail-task-active::before {
+  left: auto;
+  right: -2px;
+}
+
+.wfu-rail-task-btn.wfu-rail-task-active .wfu-task-monogram {
+  color: var(--dsw-alias-state-business-primary, #007aff);
+}
+
+/* Unread completion reminder dot: appears when a recent task completes, clears on tap */
+.wfu-rail-task-btn[data-unread-done="true"]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-business-primary, #007aff);
+  outline: 1.5px solid var(--wfu-rail-bg);
+  pointer-events: none;
+}
+
+.wfu-task-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  pointer-events: none;
+}
+
+.wfu-task-ring {
+  position: absolute;
+  inset: 0;
+  color: var(--dsw-alias-state-business-primary, var(--wfu-rail-btn-active-fg));
+  pointer-events: none;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+.wfu-task-ring-spinner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+}
+
+.wfu-task-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wfu-task-ring circle {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring {
+  color: color-mix(
+    in srgb,
+    var(--dsw-alias-state-business-primary, #007aff),
+    var(--wfu-tone-normal, #229a5b)
+  );
+}
+
+.wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.25px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+  animation: wfu-ring-ripple 2.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring-spinner {
+  animation: wfu-spin 1.8s linear infinite;
+}
+
+.wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring circle {
+  stroke-dasharray: 53 18;
+}
+
+.wfu-rail-task-btn[data-task-ring="pending"] .wfu-task-ring {
+  color: var(--wfu-tone-warn, #c77d0a);
+  animation: wfu-ring-breathe 2.2s ease-in-out infinite;
+}
+
+.wfu-rail-task-btn[data-task-ring="completed"] .wfu-task-ring {
+  color: var(--wfu-tone-normal, #229a5b);
+}
+
+.wfu-rail-task-btn[data-task-ring="idle"] .wfu-task-ring {
+  color: var(--dsw-alias-label-tertiary, #888);
+  opacity: 0.55;
+}
+
+.wfu-rail-task-btn[data-task-ring="idle"] .wfu-task-ring circle {
+  stroke-width: 1.1;
+  stroke-dasharray: 1.8 3.2;
+}
+
+.wfu-task-ring-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: var(--dsw-alias-label-primary, #111);
+  pointer-events: none;
+}
+
+.wfu-task-ring-icon img {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+.wfu-task-monogram {
+  font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--dsw-alias-label-secondary, #5a5d66);
+}
+
+@keyframes wfu-ring-ripple {
+  0% { transform: scale(0.94); opacity: 0.42; }
+  70% { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes wfu-ring-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(0.96); }
+}
+
+/* Compact session metrics icon (context % ring + live speed indicator) in Duo rail */
+.wfu-rail-stats-btn {
+  position: relative;
+  flex: none;
+  width: var(--wfu-orb-hit);
+  height: var(--wfu-orb-hit);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #5a5d66);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 100ms ease, transform 85ms var(--wfu-ease);
+}
+
+.wfu-rail-stats-btn[hidden] {
+  display: none !important;
+}
+
+.wfu-rail-stats-btn:hover,
+.wfu-rail-stats-btn:active {
+  background: var(--wfu-rail-btn-hover);
+}
+
+.wfu-rail-stats-btn:active {
+  transform: scale(0.92);
+}
+
+.wfu-rail-stats-btn.wfu-rail-active {
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #007aff) 10%, transparent);
+}
+
+.wfu-stats-gauge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  pointer-events: none;
+}
+
+.wfu-stats-gauge-val {
+  position: relative;
+  z-index: 1;
+  font: 650 8.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.35px;
+}
+
+.wfu-sp-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.wfu-sp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.wfu-sp-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: var(--wfu-pill-bg);
+  min-width: 0;
+}
+
+.wfu-sp-lbl {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--dsw-alias-label-secondary, #666);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wfu-sp-val {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-primary, #111);
+  overflow-wrap: anywhere;
+}
+
+/* Borderless native-orb quota gauges matching CodexHost's Floating Orb */
+.wfu-rail-quota {
+  flex: 0 1 auto;
+  min-height: calc(var(--wfu-orb-hit) + 4px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scroll-snap-type: y proximity;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wfu-rail-quota > button {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* Keep chat actions reachable as the keyboard shrinks the rail. */
+@container wfu-rail (max-height: 395px) {
+  .wfu-rail-group { gap: 3px; }
+  .wfu-rail-divider { display: none; }
+  .wfu-rail-btn { width: 36px; height: 36px; }
+  .wfu-rail-tasks { gap: 2px; }
+  .wfu-rail-task-btn { width: 30px; height: 30px; }
+  .wfu-rail-stats-btn { width: 32px; height: 32px; }
+}
+
+@container wfu-rail (max-height: 300px) {
+  .wfu-duo-rail {
+    padding-block: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-bottom, 0px));
+  }
+  .wfu-rail-group { gap: 2px; }
+  .wfu-rail-btn { width: 34px; height: 34px; }
+  .wfu-rail-tasks,
+  .wfu-rail-tasks-sep,
+  .wfu-rail-stats-btn { display: none !important; }
+  .wfu-rail-quota { --wfu-orb-hit: 36px; max-height: 40px; }
+}
+
+.wfu-rail-quota[hidden] {
+  display: none !important;
+}
+
+.wfu-quota-btn {
+  position: relative;
+  width: var(--wfu-orb-hit);
+  height: var(--wfu-orb-hit);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 100ms ease, transform 85ms var(--wfu-ease);
+}
+
+.wfu-quota-btn:hover,
+.wfu-quota-btn:active {
+  background: var(--wfu-rail-btn-hover);
+}
+
+.wfu-quota-btn:active {
+  transform: scale(0.92);
+}
+
+.wfu-orb-gauge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.wfu-qring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wfu-qring-track {
+  stroke: var(--wfu-ring-track);
+  stroke-width: 1.6;
+}
+
+.wfu-qring-arc {
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.wfu-quota-btn[data-dual="true"] .wfu-qring-track {
+  stroke-width: 1.45;
+}
+
+.wfu-quota-btn[data-dual="true"] .wfu-qring-arc {
+  stroke-width: 1.6;
+}
+
+.wfu-qring-tone-normal .wfu-qring-arc { stroke: var(--wfu-tone-normal); }
+.wfu-qring-tone-warn .wfu-qring-arc { stroke: var(--wfu-tone-warn); }
+.wfu-qring-tone-critical .wfu-qring-arc { stroke: var(--wfu-tone-critical); }
+.wfu-qring-tone-muted .wfu-qring-arc { stroke: var(--wfu-tone-muted); }
+
+.wfu-qring-dashed {
+  fill: none;
+  stroke: var(--dsw-alias-label-tertiary, #888);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3.4;
+  stroke-linecap: round;
+}
+
+.wfu-orb-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-label-tertiary, #888);
+  pointer-events: none;
+}
+
+.wfu-orb-icon img {
+  display: block;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+.wfu-orb-empty-icon {
+  display: block;
+}
+
+.wfu-quota-more {
+  height: 20px;
+  min-width: 28px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary, #777);
+  font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wfu-quota-more:hover,
+.wfu-quota-more:active {
+  background: var(--wfu-rail-btn-hover);
+  color: var(--dsw-alias-label-primary, #111);
+}
+
+/* Native-styled fast Quota Detail Popover */
+.wfu-quota-popover {
+  position: fixed;
+  top: 50%;
+  left: var(--wfu-qp-left, 56px);
+  transform: translateY(-50%);
+  z-index: 1200;
+  width: min(296px, calc(100vw - 68px));
+  max-height: min(420px, calc(100dvh - 24px));
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--dsw-alias-bg-layer-2, #ffffff);
+  color: var(--dsw-alias-label-primary, #111);
+  box-shadow: var(--wfu-menu-shadow);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  contain: layout style paint;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] body[data-ds-dark-theme] .wfu-quota-popover {
+  background: var(--dsw-alias-bg-layer-2, #222328);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-quota-popover {
+  left: auto;
+  right: 56px;
+}
+
+.wfu-qp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.wfu-qp-title {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.wfu-qp-refresh {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--wfu-pill-bg);
+  color: var(--dsw-alias-label-secondary, #666);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.wfu-qp-refresh svg {
+  width: 15px;
+  height: 15px;
+}
+
+.wfu-qp-refresh.wfu-spin svg {
+  animation: wfu-spin 0.8s linear infinite;
+}
+
+@keyframes wfu-spin {
+  to { transform: rotate(360deg); }
+}
+
+.wfu-qp-list {
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wfu-qp-empty {
+  padding: 14px 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary, #777);
+}
+
+.wfu-qp-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--wfu-pill-bg);
+}
+
+.wfu-qp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wfu-qp-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wfu-qp-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  object-fit: contain;
+  display: block;
+  border-radius: 3px;
+}
+
+.wfu-qp-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wfu-qp-plan {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1.35;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--wfu-rail-btn-active-bg);
+  color: var(--wfu-rail-btn-active-fg);
+  font-weight: 500;
+}
+
+.wfu-qp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wfu-qp-row-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.wfu-qp-lbl {
+  color: var(--dsw-alias-label-secondary, #666);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wfu-qp-pct {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wfu-tone-normal { color: var(--wfu-tone-normal); }
+.wfu-tone-warn { color: var(--wfu-tone-warn); }
+.wfu-tone-critical { color: var(--wfu-tone-critical); }
+
+.wfu-qp-bar {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--wfu-ring-track);
+  overflow: hidden;
+}
+
+.wfu-qp-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.wfu-qp-fill.wfu-tone-normal { background: var(--wfu-tone-normal); }
+.wfu-qp-fill.wfu-tone-warn { background: var(--wfu-tone-warn); }
+.wfu-qp-fill.wfu-tone-critical { background: var(--wfu-tone-critical); }
+
+/* Collapse horizontal topbar to 0px when Duo Rail is active */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail]:not([data-cx-ext-wide-fold-ux-header-peek])
+  [data-cx-region="topbar"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail]:not([data-cx-ext-wide-fold-ux-header-peek])
+  [data-cx-region="conversation"][data-phase="active"] {
+  --dsh-phone-header-height: env(safe-area-inset-top, 0px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail]:not([data-cx-ext-wide-fold-ux-header-peek])
+  [data-shell-leading] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Only collapse controls actually mirrored to the rail. Preserve the live
+   voice tray and any host controls introduced in future versions. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-rail-actions]
+  [data-composer-toolbar] [data-cx-ext-wide-fold-ux-rail-source]:not([data-live]) {
+  visibility: hidden !important;
+  position: absolute !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-rail-actions]
+  [data-composer-toolbar][data-phone-toolbar] [data-toolbar-scroll] {
+  --dsh-composer-voice-width: 0px;
+  padding-left: 2px !important;
+  margin-left: 0 !important;
+}
+
+/* ---------- 2. Drawer layers and reduced backdrop filtering ---------- */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-region="app"][data-animating],
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-region="app"][data-animating] [data-layout-center-col] {
+  transition: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [class*="_phoneStage_"],
+:root[data-cx-ext-wide-fold-ux-on] [data-layout-center-col],
+:root[data-cx-ext-wide-fold-ux-on] [data-phone-drawer] {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-phone-drawer] {
+  background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base)) !important;
+  will-change: transform;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_phoneStage_"][data-phone-stage-active] {
+  box-shadow: -1px 0 0 var(--wfu-hairline) !important;
+  border-radius: 0 !important;
+  background: var(--dsw-alias-bg-base) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] :is([data-dockkit-host="dock"], [data-dockkit-empty]) {
+  background: var(--dsw-alias-bg-base) !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* A connection check is transient. Keep its native status and retry
+   button, but do not resize the chat when it appears or reconnects.
+   Alerts, pending approvals and history failures stay in normal flow. */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-region="conversation"][data-phase="active"]
+  > [data-slot="conversation.header.notice"]:has(> [role="status"][data-web-connection]) {
+  display: flex !important;
+  flex-direction: column;
+  flex: none;
+  position: relative;
+  z-index: 7;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-region="conversation"][data-phase="active"]
+  > [data-slot="conversation.header.notice"] > [role="status"][data-web-connection] {
+  position: absolute !important;
+  inset-inline-end: max(8px, env(safe-area-inset-right, 0px));
+  top: calc(100% + 6px);
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  gap: 6px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--wfu-pill-border);
+  border-radius: 16px;
+  background: var(--dsw-alias-bg-layer-2, var(--wfu-pill-bg));
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+  pointer-events: none;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-slot="conversation.header.notice"] > [role="status"][data-web-connection] > button {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--wfu-rail-btn-active-fg);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+/* Keep layout containment off measured chat rows. The host virtualizer
+   owns their heights and the anchor during rapid scroll reversals. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] :is(
+  [data-composer-seat],
+  [data-cx-region="topbar"],
+  [class*="_sidebarCol_"],
+  [data-phone-drawer]
+) {
+  contain: style;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-cx-region="topbar"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-cx-region="topbar"]::before,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-shell-leading] button,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-conversation-header-corner],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_shortcut_"]::before,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_dockSurface_"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-composer-seat] [class*="_dockSurface_"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-composer-card],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-composer-card]::before,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-trigger-menu],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-menu-material],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_material_"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_banner_"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_bubble_"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] body > [role="menu"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] body > [role="listbox"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] {
+  --dsw-menu-backdrop-filter: none !important;
+  --dsw-mask-blur: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
+  [data-cx-region="conversation"][data-phase="active"] [data-cx-region="topbar"]::before {
+  background: var(--dsw-alias-bg-base) !important;
+  border-bottom: 0.5px solid var(--wfu-hairline);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
+  [data-shell-leading] button,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render][data-cx-ext-wide-fold-ux-phone-shell]
+  [data-conversation-header-corner] {
+  background: var(--wfu-pill-bg) !important;
+  box-shadow: 0 0 0 0.5px var(--wfu-pill-border) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [class*="_shortcut_"]::before {
+  background: var(--wfu-pill-bg) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render]
+  [data-cx-region="conversation"][data-phase="active"] [data-composer-seat] {
+  background: var(--dsw-alias-bg-base) !important;
+  /* Preserve the host's compositor layer for the sticky editor. */
+  --dsh-phone-composer-mask: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-conversation-scroll-host],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] :is([class*="_scroll_ls7nf_"],[class*="_scroll_16lcz_"]) {
+  transition: none !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] :is([class*="_column_ls7nf_"],[class*="_column_16lcz_"]) {
+  will-change: auto !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] :is(
+  [data-trigger-menu],
+  [data-menu-material],
+  body > [role="menu"],
+  body > [role="listbox"]
+) {
+  box-shadow: var(--wfu-menu-shadow) !important;
+  transition: none !important;
+  animation-duration: 85ms !important;
+  animation-timing-function: var(--wfu-glide) !important;
+  contain: layout style paint;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-menu-material] {
+  background-color: var(--dsw-alias-bg-layer-2, #ffffff) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] body[data-ds-dark-theme] [data-menu-material] {
+  background-color: var(--dsw-alias-bg-layer-2, #222328) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-menu-material] > [class*="_material_"] {
+  background: transparent !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-trigger-menu] [class*="_viewport_"] {
+  contain: layout style paint;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Do not layer another slow entrance over drag motion. Width and height
+   are controlled by the host and the visual viewport, not interpolated. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-cx-region="sidebar"] :is([class*="_wide_"], [class*="_panelCollapse_"]),
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-cx-region="sidebar"][class*="_fading_"] > *,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] :is([data-composer-seat], [data-conversation-content], [class*="_scrollBody_"], [class*="_composerHero_"], [class*="_composerHero_"] > [class*="_root_1muhg_"]) {
+  transition: none !important;
+  animation: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] :is([class*="_hudDock_"], [class*="_toBottom_"], [data-composer-card]) {
+  transition-duration: 75ms !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] :is([data-bottom-sheet], [data-bottom-sheet-scrim],
+    [role="dialog"][aria-modal="true"]:not([data-phone-drawer])) {
+    animation-duration: 145ms !important;
+    animation-delay: 0s !important;
+    animation-timing-function: var(--wfu-glide) !important;
+  }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-leaving="true"]
+    :is([data-bottom-sheet], [data-bottom-sheet-scrim], [role="dialog"][aria-modal="true"]) {
+    animation-duration: 116ms !important;
+  }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] .wfu-quota-popover {
+    animation: wfu-rise 105ms var(--wfu-glide) backwards;
+  }
+}
+@keyframes wfu-rise {
+  from { opacity: 0; translate: 0 -5px; }
+  to { opacity: 1; translate: none; }
+}
+
+/* ---------- 3. Edge-to-Edge Unfolded Canvas ---------- */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-edge-to-edge][data-cx-ext-wide-fold-ux-desktop-shell]
+  [data-cx-region="app"] {
+  --dsh-canvas-inset: 0px !important;
+  --dsh-canvas-gap: 0px !important;
+  --dsh-main-seam-radius: 0px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-edge-to-edge][data-cx-ext-wide-fold-ux-desktop-shell]
+  [data-layout-center-col] {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-edge-to-edge][data-cx-ext-wide-fold-ux-desktop-shell]
+  [data-layout-center-col]::after {
+  display: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-edge-to-edge][data-cx-ext-wide-fold-ux-desktop-shell][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-overlay-sidebar])
+  [class*="_sidebarCol_"] {
+  border-right: 0.5px solid var(--wfu-hairline);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-edge-to-edge][data-cx-ext-wide-fold-ux-desktop-shell][data-cx-ext-wide-fold-ux-rightbar-open]:not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-rightbar-col] {
+  border-left: 0.5px solid var(--wfu-hairline);
+}
+
+/* ---------- 4. Shell Overlay Layer ---------- */
+.wfu-shell-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 38;
+}
+
+.wfu-sidebar-trigger {
+  display: none;
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 2px);
+  left: calc(env(safe-area-inset-left, 0px) + 6px);
+  z-index: 40;
+  width: var(--wfu-toolbar-btn-h);
+  height: var(--wfu-toolbar-btn-h);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #555);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-has-floating-toggle]
+  .wfu-sidebar-trigger {
+  display: inline-flex;
+}
+
+.wfu-sidebar-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  background: var(--wfu-scrim-bg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]
+  .wfu-sidebar-scrim,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-rightbar-open]
+  .wfu-sidebar-scrim {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Only a button-driven reveal needs CSS motion. Drag releases already
+   animated the scrim through WAAPI, so never replay a fade on commit. */
+:root[data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-drawer-settled]):not([data-cx-ext-wide-fold-ux-drawer-dragging]) .wfu-sidebar-scrim,
+:root[data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-rightbar-open]:not([data-cx-ext-wide-fold-ux-right-settled]):not([data-cx-ext-wide-fold-ux-right-dragging]) .wfu-sidebar-scrim {
+  transition: opacity 125ms var(--wfu-glide);
+}
+
+/* ---------- 5. Unfolded Sidebar Modes (Overlay / Split / Compact Rail) ---------- */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar]:not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-cx-region="app"] {
+  grid-template-columns: 0px minmax(0px, 1fr) var(--wfu-right-col, 0px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar]:not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-layout-center-col] {
+  grid-column: 2 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar]:not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-rightbar-col] {
+  grid-column: 3 !important;
+}
+
+/* Keep closed overlay sidebar pre-sized off-screen via GPU transform (like native
+   phone drawer) so frame 1 of a swipe never triggers a 0px -> 320px layout reflow. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar]:not([data-cx-ext-wide-fold-ux-sidebar-open]):not([data-cx-ext-wide-fold-ux-drawer-dragging])
+  [class*="_sidebarCol_"] {
+  position: absolute !important;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  width: var(--wfu-overlay-w, 320px) !important;
+  max-width: 86vw;
+  box-sizing: border-box;
+  contain: layout style;
+  transform: translate3d(-100%, 0, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  transition: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar]:not([data-cx-ext-wide-fold-ux-sidebar-open]):not([data-cx-ext-wide-fold-ux-drawer-dragging])
+  [data-layout-center-col] {
+  transform: none;
+  transition: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-drawer-dragging])
+  [class*="_sidebarCol_"] {
+  position: absolute !important;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  width: var(--wfu-overlay-w, 320px) !important;
+  max-width: 86vw;
+  background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base));
+  box-shadow: var(--wfu-drawer-shadow);
+  border-radius: 0 20px 20px 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  box-sizing: border-box;
+  contain: layout style;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-drawer-dragging]):not([data-cx-ext-wide-fold-ux-drawer-settled])
+  [class*="_sidebarCol_"] {
+  animation: wfu-glide-in 150ms var(--wfu-glide) both;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-drawer-dragging]):not([data-cx-ext-wide-fold-ux-right-dragging]):not([data-cx-ext-wide-fold-ux-rightbar-open])
+  [data-layout-center-col] {
+  transform: translate3d(calc(var(--wfu-overlay-w, 320px) * 0.14), 0, 0);
+  transition: none;
+  will-change: transform;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-drawer-dragging]):not([data-cx-ext-wide-fold-ux-drawer-settled]):not([data-cx-ext-wide-fold-ux-right-dragging]):not([data-cx-ext-wide-fold-ux-rightbar-open])
+  [data-layout-center-col] {
+  transition: transform 150ms var(--wfu-glide);
+}
+
+@keyframes wfu-glide-in {
+  from { transform: translate3d(-100%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+/* Translate the split as a unit while dragging, and commit the grid
+   width once at rest. No per-frame reflow of chat rows or editor text. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-desktop-shell][data-cx-ext-wide-fold-ux-split-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging] [data-cx-region="app"] {
+  grid-template-columns: 0px minmax(0, 1fr) var(--wfu-right-col, 0px) !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-split-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging] [class*="_sidebarCol_"] {
+  position: absolute !important;
+  inset: 0 auto 0 0;
+  z-index: 45;
+  box-sizing: border-box;
+  min-width: var(--wfu-split-w) !important;
+  width: var(--wfu-split-w) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  background: var(--wfu-rail-bg);
+  transform: translate3d(-100%, 0, 0);
+  transition: none !important;
+  animation: none !important;
+  will-change: transform;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-split-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging] [data-rightbar-col] { grid-column: 3 !important; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-split-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging] [data-layout-center-col] {
+  grid-column: 2 !important;
+  transition: none !important;
+  will-change: transform;
+}
+
+/* Active drag uses WAAPI. Avoid !important on animated transforms and opacity. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging]
+  [class*="_sidebarCol_"] {
+  position: absolute !important;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  width: var(--wfu-overlay-w, 320px) !important;
+  max-width: 86vw;
+  background: var(--dsw-specific-sidebar-fill, var(--dsw-alias-bg-base));
+  box-shadow: var(--wfu-drawer-shadow);
+  border-radius: 0 20px 20px 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  box-sizing: border-box;
+  contain: layout style;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(-100%, 0, 0);
+  transition: none !important;
+  animation: none !important;
+  will-change: transform;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging]
+  .wfu-sidebar-scrim,
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-right-dragging]
+  .wfu-sidebar-scrim {
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-sidebar][data-cx-ext-wide-fold-ux-drawer-dragging]
+  [data-layout-center-col],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-right-dragging]
+  [data-layout-center-col] {
+  transition: none !important;
+  will-change: transform;
+}
+
+/* ---------- 5B. Right tools: closed, preview, expanded ---------- */
+/* Keep the host stage and the transcript at their original width. The
+   drawer spans the app's grid so 100% is the frame, not its zero-pixel track. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar] {
+  --wfu-tool-width: var(--wfu-right-overlay-w, 360px);
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar][data-cx-ext-wide-fold-ux-right-expanded] { --wfu-tool-width: 100vw; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar][data-cx-ext-wide-fold-ux-phone-shell] [data-cx-region="app"] {
+  grid-template-columns: 0 minmax(0px, 1fr) 0 !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]) [data-phone-stage-active="right"] {
+  transform: none !important;
+  transition: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]) [data-phone-stage-active="right"] [class*="_phoneBackdrop_"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]):not([data-cx-ext-wide-fold-ux-rightbar-open]):not([data-cx-ext-wide-fold-ux-right-dragging]) [data-rightbar-col] {
+  position: absolute !important;
+  grid-area: 1 / 1 / -1 / -1 !important;
+  inset: 0 0 0 auto;
+  z-index: 46;
+  width: var(--wfu-tool-width) !important;
+  max-width: 100%;
+  box-sizing: border-box;
+  contain: style;
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]):is([data-cx-ext-wide-fold-ux-rightbar-open], [data-cx-ext-wide-fold-ux-right-dragging]) [data-rightbar-col] {
+  position: absolute !important;
+  grid-area: 1 / 1 / -1 / -1 !important;
+  inset: 0 0 0 auto;
+  z-index: 46;
+  width: var(--wfu-tool-width) !important;
+  max-width: 100%;
+  background: var(--dsw-alias-bg-base) !important;
+  box-shadow: var(--wfu-drawer-shadow);
+  border-radius: 18px 0 0 18px;
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  box-sizing: border-box;
+  contain: style;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0);
+  transition: none !important;
+  will-change: transform;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-right-expanded] [data-rightbar-col] {
+  border-radius: 0;
+  border: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-rightbar-open]:not([data-cx-ext-wide-fold-ux-right-dragging]):not([data-cx-ext-wide-fold-ux-right-settled]) [data-rightbar-col] {
+  animation: wfu-glide-in-right 150ms var(--wfu-glide) both;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-rightbar-open]:not([data-cx-ext-wide-fold-ux-drawer-dragging]) [data-layout-center-col] {
+  transform: translate3d(calc(var(--wfu-right-overlay-w, 360px) * -0.14), 0, 0);
+  transition: none;
+  will-change: transform;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-rightbar-open]:not([data-cx-ext-wide-fold-ux-right-dragging]):not([data-cx-ext-wide-fold-ux-right-settled]):not([data-cx-ext-wide-fold-ux-drawer-dragging]) [data-layout-center-col] {
+  transition: transform 150ms var(--wfu-glide);
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]):not([data-cx-ext-wide-fold-ux-rightbar-open]):not([data-cx-ext-wide-fold-ux-right-dragging]):not([data-cx-ext-wide-fold-ux-sidebar-open]):not([data-cx-ext-wide-fold-ux-drawer-dragging])
+  [data-layout-center-col] {
+  transform: none;
+  transition: none;
+}
+@keyframes wfu-glide-in-right {
+  from { transform: translate3d(100%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar] [data-dockkit-strip-chrome]:has(> .wfu-tool-size-slot) [data-sidebar-right-mode] {
+  display: none !important;
+}
+.wfu-tool-size-slot { display: contents; }
+.wfu-tool-size {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 100%;
+  min-height: 32px;
+  padding: 0;
+  color: inherit;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.wfu-tool-size:is(:active, :hover) { background: var(--wfu-rail-btn-hover); }
+.wfu-tool-size:focus-visible { outline: 2px solid var(--wfu-rail-btn-active-fg); outline-offset: -2px; }
+
+/* The native phone engine translates its actual tools and fades its own
+   backdrop. This container supplies clipping and width only, even at rest. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-native-tools] [data-rightbar-col] {
+  position: absolute !important;
+  grid-area: 1 / 1 / -1 / -1 !important;
+  inset: 0 0 0 auto;
+  z-index: 45;
+  width: var(--wfu-tool-width) !important;
+  border: none !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-native-tools] [data-phone-stage]:not([data-phone-stage-active="right"]) ~ [data-rightbar-col]
+  [data-sidebar-right-motion-target] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* A floating tab shares the column, but its fixed position belongs to the
+   viewport. Only hide docked children when that independent window is open. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-right-dragging])
+  [data-rightbar-col]:has([data-dockkit-host="float"]:not([hidden])) {
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none;
+  will-change: auto;
+  animation: none !important;
+  z-index: 46;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]):not([data-cx-ext-wide-fold-ux-rightbar-open]):not([data-cx-ext-wide-fold-ux-right-dragging])
+  [data-rightbar-col]:has([data-dockkit-host="float"]:not([hidden]))
+  :is([data-dockkit-host="dock"], [data-dockkit-pane-header], [data-dockkit-pane-frame], [data-dockkit-divider], [data-dockkit-empty]) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* On phones the host declares a fullscreen tool surface even when its grid
+   track is zero. Use one transform on the column instead of moving each pane. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar] [data-rightbar-col] [data-sidebar-right-panel] {
+  width: var(--wfu-tool-width) !important;
+  --dsh-sidebar-width: var(--wfu-tool-width) !important;
+  padding: 0 !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]):is([data-cx-ext-wide-fold-ux-right-dragging], [data-cx-ext-wide-fold-ux-rightbar-open])
+  [data-rightbar-col] :is([data-sidebar-right-motion-target], [data-dockkit-host="dock"],
+    [data-dockkit-pane-header], [data-dockkit-pane-frame], [data-dockkit-empty], [data-dockkit-divider]) {
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+  border-radius: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-split-sidebar]:not([data-cx-ext-wide-fold-ux-sidebar-open]):not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-cx-region="app"] {
+  grid-template-columns: 0px minmax(0px, 1fr) var(--wfu-right-col, 0px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-split-sidebar]:not([data-cx-ext-wide-fold-ux-sidebar-open])
+  [class*="_sidebarCol_"] {
+  width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-split-sidebar][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-drawer-dragging]):not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-cx-region="app"] {
+  grid-template-columns: var(--wfu-split-w, 232px) minmax(0px, 1fr) var(--wfu-right-col, 0px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-compact-rail]:not([data-cx-ext-wide-fold-ux-sidebar-open]):not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-cx-region="app"] {
+  grid-template-columns: 44px minmax(0px, 1fr) var(--wfu-right-col, 0px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-compact-rail][data-cx-ext-wide-fold-ux-sidebar-open]:not([data-cx-ext-wide-fold-ux-rightbar-fullscreen])
+  [data-cx-region="app"] {
+  grid-template-columns: var(--wfu-split-w, 232px) minmax(0px, 1fr) var(--wfu-right-col, 0px) !important;
+}
+
+/* ---------- 6. Foldable sidebar ---------- */
+/* Fix hardcoded 275px inner width clipping inside narrow split/drawer columns */
+:root[data-cx-ext-wide-fold-ux-on] :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 6px 8px 6px !important;
+}
+
+/* Compact header row */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_logoRow_"] {
+  min-height: var(--wfu-side-btn) !important;
+  height: var(--wfu-side-btn) !important;
+  margin-bottom: 4px !important;
+  padding: 0 2px !important;
+  gap: 4px !important;
+}
+
+/* Compact pill New Session row */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_newSessionRow_"] {
+  min-height: var(--wfu-side-primary) !important;
+  height: var(--wfu-side-primary) !important;
+  margin-bottom: 6px !important;
+  gap: 4px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_newSession_"] {
+  min-height: var(--wfu-side-primary) !important;
+  height: var(--wfu-side-primary) !important;
+  border-radius: 10px !important;
+  background: var(--wfu-pill-bg) !important;
+  box-shadow: 0 0 0 0.5px var(--wfu-pill-border) !important;
+  justify-content: center !important;
+  font-weight: 500 !important;
+}
+
+/* The shortcut dock is always visible. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_panelToggleBtn_"] {
+  display: none !important;
+}
+
+/* Adaptive shortcut dock */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_panelCollapse_"] {
+  margin-bottom: 6px !important;
+  height: auto !important;
+  max-height: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  grid-template-rows: 1fr !important;
+  pointer-events: auto !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_panelList_"] {
+  display: grid !important;
+  /* Fill the dock with however many shortcuts the host exposes (up to five). */
+  grid-template-columns: repeat(auto-fit, minmax(max(36px, calc((100% - 16px) / 5)), 1fr)) !important;
+  gap: 4px !important;
+  padding: 2px 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_panelRow_"] {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 10px !important;
+  background: var(--wfu-pill-bg) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_panelRow_"][class*="_panelActive_"] {
+  background: var(--wfu-rail-btn-active-bg) !important;
+  color: var(--wfu-rail-btn-active-fg) !important;
+}
+
+/* A longer label can set the height of the whole row, including on a
+   five-item dock. Leave space for the icon even on the narrowest pane. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_panelList_"] [class*="_panelRow_"] {
+  flex-direction: column !important;
+  height: auto !important;
+  min-height: var(--wfu-quick-h, 46px) !important;
+  gap: 2px !important;
+  padding: 3px 1px !important;
+  transition: background-color 80ms linear;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_panelList_"] [class*="_panelRow_"] [class*="_panelTitle_"] {
+  display: block;
+  flex: none;
+  font-size: 12px !important;
+  line-height: 14px !important;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0.92;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_panelList_"] { container: wfu-shortcuts / inline-size; }
+@container wfu-shortcuts (max-width: 263px) {
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_panelList_"] [class*="_panelRow_"] [class*="_panelTitle_"] {
+    font-size: 11px !important;
+    letter-spacing: -0.2px;
+  }
+}
+
+/* The task summary lives above the native scroller, outside its row metrics. */
+:root[data-cx-ext-wide-fold-ux-on] .wfu-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  order: -1;
+  flex: none;
+  gap: 2px 6px;
+  padding: 7px 10px 8px;
+  margin: 1px var(--dsh-sidebar-inline-padding, 8px) 4px 0;
+  background: var(--wfu-pill-bg);
+  color: var(--dsw-alias-label-primary);
+  border-radius: 11px;
+  font-size: 12px;
+  line-height: 17px;
+}
+:root[data-cx-ext-wide-fold-ux-on] [class*="_collapsed_"] .wfu-task { display: none; }
+.wfu-task-caption { color: var(--dsw-alias-label-secondary, inherit); }
+.wfu-task-title {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 550;
+}
+.wfu-stats {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 6px;
+  margin-top: 4px;
+  border-top: 1px solid var(--wfu-hairline);
+  font-size: 12px;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.wfu-stats > span { display: flex; align-items: baseline; gap: 4px; max-width: 100%; }
+.wfu-stats > span > span { color: var(--dsw-alias-label-secondary, inherit); }
+.wfu-stats > span > span:empty { display: none; }
+.wfu-stats b { font-weight: 550; }
+.wfu-task-status {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 500;
+}
+.wfu-task-status::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wfu-indicator, var(--wfu-tone-muted));
+  box-sizing: border-box;
+}
+.wfu-task[data-task-state="ongoing"] .wfu-task-status::before {
+  width: 11px;
+  height: 11px;
+  background: none;
+  border: 2px solid var(--wfu-indicator);
+  border-inline-end-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wfu-task[data-task-state="ongoing"] .wfu-task-status::before { animation: wfu-running 860ms linear infinite; }
+}
+@keyframes wfu-running { to { transform: rotate(1turn); } }
+
+/* Hide hover glide pill inside grid dock */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_navGlidePill_"] {
+  display: none !important;
+}
+
+/* Size the two groups by their actual text. Short labels share a row.
+   When they do not fit, wrap first by group and then within the label. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_footArea_"] {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 5px 0 0 !important;
+  margin: 4px 0 0 !important;
+  border-top: 1px solid var(--wfu-hairline);
+  width: 100%;
+  box-sizing: border-box;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_footerActions_"], [class*="_settingsArea_"]) {
+  display: flex;
+  align-items: center;
+  flex: 1 1 max-content;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_settingsArea_"] { flex-grow: 4; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_footArea_"] :is([class*="_triggerRow_"], [data-wide], [class*="_menuAnchor_"], [data-sidebar-account-bar]) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [data-sidebar-account-bar] { flex-wrap: wrap; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [data-sidebar-account-state] { flex: 1 1 max-content; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [data-sidebar-account-bar] [class*="_actions_"] { margin-inline-start: auto; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_footArea_"] button {
+  height: auto !important;
+  min-height: var(--wfu-side-btn) !important;
+  min-width: var(--wfu-side-btn) !important;
+  border-radius: 9px !important;
+  padding: 4px 6px !important;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_footArea_"] :is([class*="_accountLabel_"], [class*="_triggerName_"]) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: start;
+  line-height: 17px;
+  font-size: 13px;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_footArea_"] [class*="_iconButton_"] {
+  width: var(--wfu-side-btn) !important;
+  flex: 0 0 var(--wfu-side-btn);
+  padding: 0 !important;
+  justify-content: center;
+}
+
+/* Session and workspace rows with tactile feedback */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) :is([class*="_heading_1lk9v_"], [class*="_heading_w277e_"], [data-row-key^="section:"], [data-row-key="workspace:"]) {
+  height: var(--wfu-section-h, 30px) !important;
+  min-height: var(--wfu-section-h, 30px) !important;
+  padding: 0 10px !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_action_1lk9v_"] {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) :is([class*="_projectRow_"], [data-row-key^="overflow:"]) {
+  height: var(--wfu-row-h, 44px) !important;
+  min-height: var(--wfu-row-h, 44px) !important;
+  padding: 0 10px !important;
+  gap: 8px !important;
+  font-size: var(--wfu-sidebar-font, 15px) !important;
+  line-height: 1.4 !important;
+  border-radius: 11px !important;
+  transition: transform 90ms var(--wfu-ease), background-color 140ms ease;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_remoteHostText_"] {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  gap: 5px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_remoteHostMeta_"] {
+  font-size: 11px !important;
+  max-width: 56px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  flex-shrink: 1 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) :is([class*="_sessionRow_"], [data-row-key^="session:"], [data-row-key^="recent:"]) {
+  height: var(--wfu-row-h, 44px) !important;
+  min-height: var(--wfu-row-h, 44px) !important;
+  padding: 0 10px !important;
+  font-size: var(--wfu-sidebar-font, 15px) !important;
+  line-height: 1.4 !important;
+  border-radius: 11px !important;
+  transition: transform 90ms var(--wfu-ease), background-color 140ms ease;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_sessionRow_"][class*="_selected_"] {
+  background: var(--wfu-sel-bg) !important;
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) :is([class*="_projectRow_"], [class*="_sessionRow_"], [class*="_panelRow_"]):active {
+  transform: scale(0.985);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_sessionMain_"] {
+  height: 100% !important;
+  gap: 6px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) :is([class*="_trailing_2oggv_"],[class*="_trailing_1qjnl_"]) {
+  gap: 3px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) :is([class*="_time_2oggv_"],[class*="_time_1qjnl_"]) {
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) :is(:is([class*="_iconButton_2oggv_"],[class*="_iconButton_1qjnl_"]), [class*="_sessionRow_"] [class*="_root_gt49w_"]) {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+  :is([class*="_sidebarCol_"], [data-phone-drawer]) [class*="_root_bzoc2_"]:not([class*="_collapsed_"]) [class*="_rowActions_"] {
+  gap: 2px !important;
+}
+
+/* Grow the control AND its clipping parent. Open search and hidden slots
+   retain the host's expand/collapse rules. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_logoRow_"] {
+  gap: 2px !important;
+  padding-inline: 2px 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [data-history-navigation] { gap: 2px !important; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_brand_"] { height: var(--wfu-side-btn) !important; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_brandIdentity_"], [class*="_brandName_"], [data-codexhost-wordmark]) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([data-history-navigation] button, [class*="_logoRow_"] [class*="_toggle_"],
+    [class*="_sectionHeader_smt0v_"] :is([class*="_iconButton_"], [class*="_searchButton_"]),
+    [class*="_action_1lk9v_"], [class*="_addButton_w277e_"]) {
+  width: var(--wfu-side-btn) !important;
+  min-width: var(--wfu-side-btn) !important;
+  height: var(--wfu-side-btn) !important;
+  min-height: var(--wfu-side-btn) !important;
+  padding: 0 !important;
+  flex: none;
+  border-radius: 11px;
+  touch-action: manipulation;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_panelGlyph_"], [class*="_activityIconWrap_"], [class*="_iconWrap_1fe7w_"],
+    [data-history-navigation] button svg, [class*="_toggle_bzoc2_"] svg,
+    [class*="_panelRow_"] svg, [class*="_newSessionContent_"] svg,
+    [class*="_sectionHeader_smt0v_"] button svg, [class*="_action_1lk9v_"] svg,
+    [class*="_addButton_w277e_"] svg, [class*="_footArea_"] [class*="_iconButton_"] svg) {
+  width: var(--wfu-side-glyph) !important;
+  height: var(--wfu-side-glyph) !important;
+  flex-shrink: 0;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_newSessionLabel_"], [class*="_sectionLabel_smt0v_"]) {
+  font-size: 15px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_heading_1lk9v_"], [class*="_heading_w277e_"]) {
+  padding-inline: 8px 0 !important;
+  font-size: 13px !important;
+  letter-spacing: normal !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_sectionHeader_smt0v_"] {
+  height: var(--wfu-side-btn) !important;
+  margin-inline-end: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_activitySlot_smt0v_"]:not([class*="_activitySlotHidden_"]),
+    [class*="_searchSlot_smt0v_"]:not([class*="_searchSlotExpanded_"])) {
+  max-width: var(--wfu-side-btn) !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_search_smt0v_"] { height: var(--wfu-side-btn) !important; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_headerActions_smt0v_"]:not([class*="_headerActionsHidden_"]) {
+  max-width: calc(3 * var(--wfu-side-btn) + 4px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar][data-cx-ext-wide-fold-ux-sc-regular]
+  [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is(:is([class*="_iconButton_2oggv_"],[class*="_iconButton_1qjnl_"]), [class*="_sessionRow_"] [class*="_root_gt49w_"]) {
+  width: min(var(--wfu-side-btn), 36px) !important;
+  min-width: min(var(--wfu-side-btn), 36px) !important;
+  height: var(--wfu-side-btn) !important;
+  min-height: var(--wfu-side-btn) !important;
+}
+
+/* Keep every group reachable if a long account name wraps or a keyboard
+   makes the available area shorter than the combined minimum heights. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) {
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_regionArea_"] { min-height: 160px; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_regionArea_"]:has(.wfu-task) { min-height: 224px; }
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar] [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_regionArea_"]:has(.wfu-stats) { min-height: 292px; }
+
+/* On a short screen, allow the whole sidebar to scroll before the list
+   disappears. Leave the host's own session scroller and focus handling intact. */
+@media (max-height: 470px) {
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_regionArea_"] { min-height: 256px !important; }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_list_smt0v_"] { overscroll-behavior-y: auto; }
+}
+@media (max-height: 365px) {
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 4px;
+  }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_newSessionRow_"] {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin-bottom: 4px !important;
+  }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) [class*="_logoRow_"] { grid-area: 1 / 2; }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_brand_"], [class*="_newSessionShortcut_"]) { display: none !important; }
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-redesign-sidebar]
+    [data-cx-region="sidebar"]:not([class*="_collapsed_"]) :is([class*="_panelCollapse_"], [class*="_regionArea_"], [class*="_footArea_"]) {
+    grid-column: 1 / -1;
+    align-self: stretch;
+    min-width: 0;
+  }
+
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-outer-portrait]
+  [data-phone-drawer] {
+  width: min(calc(100vw - 56px), 320px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-inner-portrait][data-cx-ext-wide-fold-ux-phone-shell]
+  [data-phone-drawer] {
+  width: min(72vw, 320px) !important;
+}
+
+/* ---------- 7. Topbar (Inner Portrait / Header Peek / Rail Off) ---------- */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-desktop-shell]
+  [data-cx-region="topbar"] {
+  min-height: var(--wfu-topbar-h) !important;
+  padding: 3px 10px 3px 12px !important;
+  border-bottom: 0.5px solid var(--wfu-hairline);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-desktop-shell][data-cx-ext-wide-fold-ux-has-floating-toggle]
+  [data-cx-region="topbar"] {
+  padding-left: calc(env(safe-area-inset-left, 0px) + var(--wfu-toolbar-btn-h) + 10px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-desktop-shell]
+  [data-cx-region="topbar"] [class*="_titleRow_"] {
+  min-height: calc(var(--wfu-topbar-h) - 6px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-desktop-shell]
+  [data-conversation-header-corner] button {
+  min-width: var(--wfu-toolbar-btn-h);
+  min-height: var(--wfu-toolbar-btn-h);
+  touch-action: manipulation;
+}
+
+/* ---------- 8. Wide Reading Measure, Tight 12px Chat Gap & Compact Reply Footer ---------- */
+/* Keep composer centered with zero phantom scrollbar / summary-island white margin on foldable screens. */
+:root[data-cx-ext-wide-fold-ux-on] [data-conversation-content] {
+  --dsh-scrollbar-width: 0px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-conversation-content]:not(:has([data-summary-island-section])) {
+  --dsh-summary-island-reserve: 0px !important;
+}
+
+@media (max-width: 1100px) {
+  :root[data-cx-ext-wide-fold-ux-on] [data-conversation-content] {
+    --dsh-summary-island-reserve: 0px !important;
+  }
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-conversation-scroll-host] {
+  margin-right: 0 !important;
+  scrollbar-gutter: auto !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-conversation-scroll-host] > [data-composer-seat] {
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-wide-measure]
+  [data-conversation-content] {
+  --dsh-chat-content-width: min(calc(100% - 20px), 840px);
+  --dsh-composer-side-clearance: 8px;
+  --dsh-composer-dock-inset: 6px;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-wide-measure][data-cx-ext-wide-fold-ux-outer-portrait]
+  [data-conversation-content] {
+  --dsh-chat-content-width: calc(100% - 14px);
+  --dsh-composer-side-clearance: 6px;
+  --dsh-composer-dock-inset: 4px;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-wide-measure]
+  [data-composer-seat] {
+  --dsh-composer-card-max-width: min(calc(100% - 14px), 860px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-wide-measure][data-cx-ext-wide-fold-ux-outer-portrait]
+  [data-composer-seat] {
+  --dsh-composer-card-max-width: calc(100% - 10px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-hide-dock]
+  [data-composer-seat] [data-composer-dock] {
+  display: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-hide-dock]
+  [data-cx-region="conversation"][data-phase="active"] [data-chat-virtualized] [data-virtual-spacer="after"] {
+  /* Trim the end spacer only. The scrollport and host viewport must agree. */
+  margin-top: -28px !important;
+  pointer-events: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-hide-dock]
+  [data-cx-region="conversation"][data-phase="active"] :is([class*="_frame_ls7nf_"],[class*="_frame_16lcz_"]):not([data-chat-virtualized]) :is([class*="_scroll_ls7nf_"],[class*="_scroll_16lcz_"]) {
+  padding-bottom: 10px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-hide-dock]
+  [data-chat-virtualized] [class*="_toBottomSlot_"] {
+  bottom: calc(var(--dsh-composer-height, 84px) + 12px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] :is(pre, [class*="_tableScroll_"]) {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+:root[data-cx-ext-wide-fold-ux-on]:is([data-cx-ext-wide-fold-ux-outer-portrait], [data-cx-ext-wide-fold-ux-inner-landscape])
+  [data-conversation-scroll-host] pre {
+  margin-top: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+/* Compact AI reply footer (timestamp + 3 buttons) */
+:root[data-cx-ext-wide-fold-ux-on] [data-chat-flow-kind="assistant-step"] [class*="_markdown_"] > :last-child {
+  margin-bottom: 2px !important;
+}
+
+/* A 44px host action in a 24px row overlaps the preceding reply.
+   Keep the host's own minimum target on phones and fit the entire button. */
+:root[data-cx-ext-wide-fold-ux-on] [data-chat-flow-kind="turn-tail"] {
+  --wfu-reply-h: 44px;
+  margin-top: 0 !important;
+  padding-block: 0 !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] [data-chat-flow-kind="turn-tail"] {
+  --wfu-reply-h: var(--wfu-toolbar-btn-h);
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-chat-flow-kind="turn-tail"] [class*="_actions_"] {
+  margin-top: 0 !important;
+  padding-block: 0 !important;
+  height: auto !important;
+  min-height: var(--wfu-reply-h) !important;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-chat-flow-kind="turn-tail"] button[class*="_action_y5zo1_"] {
+  width: var(--wfu-reply-h);
+  height: var(--wfu-reply-h);
+  touch-action: manipulation;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] [data-chat-flow-kind="turn-tail"] button[class*="_action_y5zo1_"] svg {
+  width: var(--wfu-toolbar-glyph);
+  height: var(--wfu-toolbar-glyph);
+}
+
+/* ---------- 8B. DSH Go Reading Typography (15.5-16px / 1.65, Clean Hierarchy) ---------- */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [data-cx-region="app"] {
+  font-family: -apple-system, BlinkMacSystemFont, "MiSans", "PingFang SC", "HarmonyOS Sans SC", "OPPO Sans", "Noto Sans SC", system-ui, sans-serif;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [data-user-bubble] {
+  font-size: var(--wfu-chat-font, 15.5px) !important;
+  line-height: var(--wfu-chat-lh, 1.62) !important;
+  padding: 9px 16px !important;
+  border-radius: 18px !important;
+  font-weight: 400 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] :is(p, li, blockquote, td, th) {
+  font-size: var(--wfu-chat-font, 15.5px) !important;
+  line-height: var(--wfu-chat-lh, 1.62) !important;
+  font-weight: 400;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] h1 {
+  font-size: 20px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] h2 {
+  font-size: 18px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] h3 {
+  font-size: 16.5px !important;
+  line-height: 1.45 !important;
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] h4 {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] :is(h5, h6) {
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] code:not(pre code) {
+  font-size: 0.875em !important;
+  padding: 1px 5px !important;
+  border-radius: 5px !important;
+  font-variant-ligatures: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-dsh-type] [class*="_markdown_"] pre code {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  font-variant-ligatures: none;
+}
+
+/* ---------- 9. Composer ---------- */
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-seat] {
+  --dsh-composer-text-max-height: var(--wfu-composer-max-h, 160px) !important;
+  padding-top: 4px !important;
+  padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-seat] [data-composer-variant] {
+  padding-bottom: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-card] {
+  gap: 0 !important;
+  padding-top: var(--wfu-composer-pad-top) !important;
+  padding-bottom: var(--wfu-composer-pad-bot) !important;
+  border-radius: 18px !important;
+  background: var(--wfu-card-surface) !important;
+  box-shadow: inset 0 0 0 1px var(--wfu-card-border) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-card]::before {
+  background: var(--wfu-card-surface) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-input-scroll] {
+  margin-bottom: 3px !important;
+  min-height: 0;
+  overscroll-behavior-y: contain;
+  scroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-input] {
+  min-height: var(--wfu-input-min-h) !important;
+  padding: 1px 14px 0 14px !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-placeholder] {
+  left: 14px !important;
+  top: 1px !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] {
+  min-height: var(--wfu-toolbar-h) !important;
+  height: auto !important;
+  padding: 0 6px !important;
+  gap: 6px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+/* Desktop controls belong on opposite edges. Preserve the native display:contents
+   wrapper there, and only adjust the scroll strip on the phone shell. */
+:root[data-cx-ext-wide-fold-ux-on] [data-phone-toolbar] [data-toolbar-scroll] {
+  min-height: var(--wfu-toolbar-h) !important;
+  height: var(--wfu-toolbar-h) !important;
+  display: flex;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] :is([class*="_entry_"], [class*="Seat_"]) {
+  min-height: 0 !important;
+  height: var(--wfu-toolbar-h) !important;
+  inset-block: 0 !important;
+  display: inline-flex;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Match host and extension controls on the same baseline. */
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] button {
+  height: var(--wfu-toolbar-btn-h) !important;
+  min-height: var(--wfu-toolbar-btn-h) !important;
+  min-width: var(--wfu-toolbar-icon-w) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px;
+  touch-action: manipulation;
+  box-sizing: border-box !important;
+}
+
+/* A crowded phone strip scrolls horizontally between the fixed actions.
+   Keep labels on one line and preserve the host's active recording layout. */
+:root[data-cx-ext-wide-fold-ux-on] [data-phone-toolbar]:not([data-toolbar-activity]) [data-toolbar-scroll] button {
+  white-space: nowrap;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-phone-toolbar]:not([data-toolbar-activity]) [class*="_standardControls_"] {
+  flex-shrink: 0;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-phone-toolbar]:not([data-toolbar-activity]) [class*="_standardControls_"] > * {
+  flex-shrink: 0;
+}
+
+/* The icon-only access control is square. Text-only fallbacks can grow. */
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar][data-phone-toolbar] button[class*="_trigger_bzs4r_"]:has([class*="_triggerIcon_"]) {
+  width: var(--wfu-toolbar-btn-h) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] button[class*="_trigger_bzs4r_"] [class*="_triggerIcon_"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+/* Model picker pill: balanced horizontal padding + centered items */
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] button[class*="_trigger_otu94_"] {
+  padding: 0 8px !important;
+  gap: 4px !important;
+}
+
+/* Preserve the role picker label when it accompanies a harness icon. */
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] button:is([class*="_trigger_diat7_"],[class*="_trigger_o5zda_"]):not([class*="_roleTrigger_"]) {
+  width: var(--wfu-toolbar-btn-h) !important;
+  padding: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] button:is([class*="_trigger_diat7_"],[class*="_trigger_o5zda_"]) img,
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] button:is([class*="_trigger_diat7_"],[class*="_trigger_o5zda_"]) svg {
+  display: block !important;
+  margin: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] [data-composer-toolbar] :is(
+  [class*="_trigger_bzs4r_"] [class*="_triggerIcon_"] svg,
+  :is([class*="_trigger_diat7_"],[class*="_trigger_o5zda_"]):not([class*="_roleTrigger_"]) > :is(img,svg),
+  [class*="_trigger_otu94_"] [class*="_triggerIcon_"] svg) {
+  width: var(--wfu-toolbar-glyph) !important;
+  height: var(--wfu-toolbar-glyph) !important;
+}
+
+/* Keep primary glyphs centered at each density. */
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] button:is([class*="_add_"], [class*="_primary_"]) {
+  width: var(--wfu-toolbar-btn-h) !important;
+  height: var(--wfu-toolbar-btn-h) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background-clip: border-box !important;
+  border-radius: 999px !important;
+  display: grid !important;
+  place-items: center !important;
+  line-height: 1 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] [class*="_primaryGlyphStack_"] {
+  position: relative !important;
+  width: var(--wfu-toolbar-glyph) !important;
+  height: var(--wfu-toolbar-glyph) !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] [class*="_primaryGlyph_"] {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-toolbar] :is(svg[class*="_primaryGlyph_"], [class*="_primaryGlyph_"] svg, [class*="_add_"] > svg) {
+  width: var(--wfu-toolbar-glyph) !important;
+  height: var(--wfu-toolbar-glyph) !important;
+  display: block !important;
+  margin: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] :is([class*="_toBottom_ls7nf_"],[class*="_toBottom_16lcz_"]) {
+  width: var(--wfu-toolbar-btn-h);
+  height: var(--wfu-toolbar-btn-h);
+  margin-top: calc(-1 * var(--wfu-toolbar-btn-h));
+  touch-action: manipulation;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-respect-fold][data-cx-ext-wide-fold-ux-inner-landscape]:not([data-cx-ext-wide-fold-ux-sidebar-open])
+  [data-composer-toolbar] [class*="_trailing_"] {
+  margin-left: auto !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] [data-hero-location-picker] button {
+  min-height: var(--wfu-side-btn);
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] [data-hero-location-picker] button > svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- 10. Compact Hero & Fold-Aware Smart Flip + Menu ---------- */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-region="conversation"][data-phase="hero"] [class*="_composerHero_"] {
+  gap: 12px !important;
+  padding-bottom: 12px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on]:is([data-cx-ext-wide-fold-ux-outer-portrait], [data-cx-ext-wide-fold-ux-inner-landscape])
+  [data-cx-region="conversation"][data-phase="hero"] [data-conversation-scroll-host] {
+  justify-content: flex-start !important;
+  padding-top: 8px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on]:is([data-cx-ext-wide-fold-ux-outer-portrait], [data-cx-ext-wide-fold-ux-inner-landscape])
+  [data-cx-region="conversation"][data-phase="hero"] [data-composer-seat] {
+  margin-top: 4px !important;
+  margin-bottom: 8px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-trigger-menu][data-cx-ext-wide-fold-ux-tm-below] {
+  top: var(--wfu-tm-top, calc(100% + 84px)) !important;
+  bottom: auto !important;
+  max-height: var(--wfu-tm-max-h, 320px) !important;
+  transform-origin: top left !important;
+  z-index: 120 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-trigger-menu][data-cx-ext-wide-fold-ux-tm-above] {
+  top: auto !important;
+  bottom: calc(100% + 6px) !important;
+  max-height: var(--wfu-tm-max-h, 360px) !important;
+  transform-origin: bottom left !important;
+  z-index: 120 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-trigger-menu][data-cx-ext-wide-fold-ux-tm-fold-left] {
+  left: 0 !important;
+  right: auto !important;
+  width: var(--wfu-tm-w, 360px) !important;
+  max-width: calc(50% - 8px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-trigger-menu] [class*="_search_"],
+:root[data-cx-ext-wide-fold-ux-on] [data-trigger-menu] [class*="_item_"] {
+  min-height: var(--wfu-menu-item-h) !important;
+}
+
+/* ---------- 10B. Fold-aware model picker and composer popovers ---------- */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] {
+  left: var(--wfu-mm-left) !important;
+  right: auto !important;
+  top: var(--wfu-mm-top) !important;
+  bottom: var(--wfu-mm-bottom) !important;
+  width: var(--wfu-mm-w) !important;
+  max-width: var(--wfu-mm-w) !important;
+  min-width: 0 !important;
+  --ch-model-menu-max-height: var(--wfu-mm-max-h, 420px) !important;
+}
+
+/* Single-panel replace mode (outer portrait & inner portrait) */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-replace][class*="_modelOpen_"] [class*="_thinkingPanel_"] {
+  display: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-replace] [class*="_modelPanel_"] {
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-replace] [class*="_backButton_"] {
+  display: inline-flex !important;
+}
+
+/* Host may have chosen a replacement submenu before measuring our fold split. */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-dual] [class*="_thinkingPanel_"] {
+  display: flex !important;
+  width: 100% !important;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-dual] [class*="_backButton_"] {
+  display: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-replace] [class*="_thinkingPanel_"] {
+  width: 100% !important;
+}
+
+/* Dual-pane fold-aware mode (inner landscape) */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-dual] [class*="_modelPanel_"] {
+  position: absolute !important;
+  left: calc(100% + var(--wfu-mm-gap, 20px)) !important;
+  right: auto !important;
+  width: var(--wfu-mm-right-w, 368px) !important;
+  min-width: 0 !important;
+  max-width: var(--wfu-mm-right-w, 368px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-dual][data-cx-ext-wide-fold-ux-mm-above] [class*="_modelPanel_"] {
+  bottom: 0 !important;
+  top: auto !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-dual]:is([data-cx-ext-wide-fold-ux-mm-below], [data-cx-ext-wide-fold-ux-mm-kb]) [class*="_modelPanel_"] {
+  top: 0 !important;
+  bottom: auto !important;
+}
+
+/* Touch ergonomics & list virtualization */
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_panel_"] {
+  max-height: var(--wfu-mm-max-h, 440px) !important;
+  padding: 10px !important;
+  border-radius: 16px !important;
+  box-shadow: var(--wfu-menu-shadow) !important;
+  contain: layout style;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_panelHeader_"] {
+  min-height: 36px !important;
+  padding: 2px 6px 6px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] :is([class*="_backButton_"], [class*="_refreshModels_"]) {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+  touch-action: manipulation;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_searchRow_"] {
+  margin: 2px 0 6px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_search_"] {
+  min-height: 38px !important;
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
+  background: var(--wfu-pill-bg) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wfu-pill-border) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_search_"] input {
+  font-size: 16px !important;
+  line-height: 20px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_searchClear_"] {
+  width: 28px !important;
+  height: 28px !important;
+  right: 6px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] :is([class*="_groups_"], [class*="_thinkingOptions_"]) {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  contain: layout style;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_modelRow_"] {
+  border-radius: 10px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] :is([class*="_option_"], [class*="_cell_"]) {
+  min-height: var(--wfu-menu-item-h, 40px) !important;
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
+  touch-action: manipulation;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_cell_"] {
+  height: auto !important;
+  font-size: 14.5px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_modelName_"] {
+  font-size: 14.5px !important;
+  line-height: 1.38 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-regular] [data-cx-ext-wide-fold-ux-mm-active] [class*="_modelName_"] {
+  font-size: 15px !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_selected_"] {
+  background: var(--wfu-sel-bg) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_selected_"] [class*="_modelName_"] {
+  font-weight: 600 !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_favorite_"] {
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px !important;
+  touch-action: manipulation;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-active] [class*="_modelCellWrap_"] {
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+}
+
+
+/* On very short keyboards, keep the rows accessible even when the fixed
+   search/header area alone is taller than the available pane. */
+@media (max-height: 260px) {
+  :root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-kb] [class*="_panel_"] {
+    padding: 5px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  :root[data-cx-ext-wide-fold-ux-on] [data-cx-ext-wide-fold-ux-mm-kb] :is([class*="_groups_"], [class*="_thinkingOptions_"]) {
+    min-height: 44px !important;
+  }
+}
+
+/* Sibling composer popovers (Harness / Access Mode) rail clamping */
+:root[data-cx-ext-wide-fold-ux-on] [class*="_portal_gt49w_"][data-cx-ext-wide-fold-ux-pm-clamped] {
+  left: var(--wfu-pm-left) !important;
+  right: auto !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  max-width: var(--wfu-pm-max-w, calc(100vw - 64px)) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-sc-compact] [class*="_portal_gt49w_"]:is([class*="_menuTwoCol_diat7_"],[class*="_menuTwoCol_o5zda_"]) {
+  width: min(var(--wfu-pm-max-w, calc(100vw - 64px)), 326px) !important;
+  min-width: 0 !important;
+}
+
+/* ---------- 11. Keyboard and scrolling ----------
+   Match each viewport frame directly. Never animate height, resize buttons,
+   or rewrite the editor's selection/scrollTop while the IME owns it. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-composer-seat] {
+  --dsh-composer-text-max-height: min(var(--wfu-composer-max-h, 160px),
+    max(49px, calc(var(--wfu-visual-height, 100dvh) * 0.5 - 71px))) !important;
+}
+
+/* Mobile browsers that move only visualViewport leave the layout viewport
+   behind the keyboard. Reserve just the remaining covered area in this pane. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-cx-region="conversation"]:has([data-composer-input]:focus)
+  > [data-conversation-content] {
+  margin-bottom: var(--wfu-occluded, 0px);
+}
+
+/* On short views, make room in the welcome block before touching the editor. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-phase="hero"] [class*="_composerHero_"] {
+  --wfu-hero-space: calc(var(--wfu-visual-height, 100dvh) - 250px);
+  gap: clamp(0px, var(--wfu-hero-space), 12px) !important;
+  padding-bottom: clamp(0px, var(--wfu-hero-space), 12px) !important;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-phase="hero"] [class*="_composerHero_"] > [class*="_root_1muhg_"] {
+  max-height: max(0px, var(--wfu-hero-space));
+  visibility: var(--wfu-hero-visibility, visible);
+  overflow: clip;
+}
+
+@media (max-height: 294px) {
+  :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-keyboard-slim] [data-phase="hero"] [class*="_composerHero_"] {
+    --wfu-hero-visibility: hidden;
+  }
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-fast-render] [data-composer-card]::before {
+  box-shadow: none !important;
+}
+:root[data-cx-ext-wide-fold-ux-on] [data-composer-card]:focus-within {
+  --wfu-card-border: color-mix(in srgb, var(--dsw-alias-brand-primary, #007aff) 35%, transparent);
+}
+
+/* ---------- 12. Short-Screen Safe Modals, Settings & Dropdowns ---------- */
+:root[data-cx-ext-wide-fold-ux-on] [role="dialog"][aria-modal="true"]:not([data-shortcut-modal="settings"]) {
+  max-height: calc(100dvh - 16px) !important;
+  max-width: calc(100vw - 16px) !important;
+  box-sizing: border-box;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-shortcut-modal="settings"] {
+  box-sizing: border-box;
+  max-height: calc(100% - 16px) !important;
+}
+
+@media (min-width: 641px) {
+  :root[data-cx-ext-wide-fold-ux-on] [data-shortcut-modal="settings"] {
+    max-width: calc(100vw - 16px) !important;
+  }
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-inner-landscape]
+  [data-shortcut-modal="settings"] {
+  height: min(560px, calc(100% - 16px)) !important;
+  width: min(760px, calc(100vw - 20px)) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-inner-portrait]
+  [data-shortcut-modal="settings"] {
+  width: min(620px, calc(100vw - 16px)) !important;
+  max-height: calc(100% - 24px) !important;
+}
+
+/* Stabilize Settings & modal dialogs while a virtual keyboard (IME) is open:
+   pin the fixed overlay to the visual viewport, anchor from the top instead of
+   flex-centering across shifting heights, and suppress animation/blur replays. */
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-modal-ime]
+  body > :has(> [data-shortcut-modal="settings"]):not([data-leaving="true"]),
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-modal-ime]
+  body > :has(> [role="dialog"][aria-modal="true"]:not([data-phone-drawer])):not([data-leaving="true"]) {
+  top: var(--wfu-modal-vv-top, 0px) !important;
+  bottom: auto !important;
+  height: var(--wfu-modal-vv-h, 100dvh) !important;
+  align-items: flex-start !important;
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-modal-ime]
+  body > :has(> [data-shortcut-modal="settings"]):not([data-leaving="true"]) > [class*="_mask_"],
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-modal-ime]
+  body > :has(> [role="dialog"][aria-modal="true"]:not([data-phone-drawer])):not([data-leaving="true"]) > [class*="_mask_"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-modal-ime]
+  :is([data-shortcut-modal="settings"], [role="dialog"][aria-modal="true"]:not([data-phone-drawer])),
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-modal-ime]
+  [data-shortcut-modal="settings"] [class*="_sectionStage_"] {
+  animation: none !important;
+  transition: none !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-modal-ime]
+  [data-shortcut-modal="settings"] {
+  height: min(560px, calc(100% - 12px)) !important;
+  max-height: calc(100% - 12px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-shortcut-modal="settings"] :is([class*="_options_"], [class*="_navList_"]) {
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] body > [data-menu-material] {
+  max-height: calc(100dvh - 28px) !important;
+  max-width: calc(100vw - 16px) !important;
+}
+
+:root[data-cx-ext-wide-fold-ux-on] [data-width-handle] {
+  display: none !important;
+}
+
+/* ---------- 13. Optional Size Class & Posture Pill ---------- */
+.wfu-posture-badge {
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  z-index: 2147482000;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border: 0.5px solid var(--wfu-pill-border);
+  border-radius: 999px;
+  background: var(--wfu-pill-bg);
+  color: var(--dsw-alias-label-secondary, #555);
+  font: 500 11.5px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-duo-rail-right] .wfu-posture-badge {
+  right: calc(env(safe-area-inset-right, 0px) + 56px);
+}
+
+.wfu-posture-badge:active {
+  transform: scale(0.96);
+}
+
+/* Touch presses should clear on lift even on browsers with sticky :hover. */
+@media (hover: none) {
+  .wfu-rail-btn:not(.wfu-rail-active):not([data-rail-action="plus"]):hover:not(:active),
+  .wfu-rail-task-btn:not(.wfu-rail-task-active):hover:not(:active),
+  .wfu-rail-stats-btn:not(.wfu-rail-active):hover:not(:active),
+  .wfu-quota-btn:hover:not(:active) {
+    background: transparent;
+    color: var(--dsw-alias-label-secondary, #5a5d66);
+  }
+}
+
+:is(.wfu-duo-rail, .wfu-quota-popover) button:focus-visible,
+.wfu-sidebar-trigger:focus-visible {
+  outline: 2px solid var(--wfu-rail-btn-active-fg);
+  outline-offset: -2px;
+}
+.wfu-rail-btn:disabled { opacity: 0.45; cursor: default; }
+.wfu-rail-btn:disabled:active { transform: none; }
+
+/* ---------- 14. Reduced Motion Support ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-cx-ext-wide-fold-ux-on] [data-layout-center-col] {
+    transform: none !important;
+    transition: none !important;
+  }
+  :root[data-cx-ext-wide-fold-ux-on] :is([data-trigger-menu], [data-menu-material], [data-bottom-sheet], [data-bottom-sheet-scrim]),
+  .wfu-rail-btn,
+  .wfu-rail-task-btn,
+  .wfu-rail-stats-btn,
+  .wfu-task-ring,
+  .wfu-task-ring-spinner,
+  .wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring::after,
+  .wfu-quota-btn,
+  .wfu-sidebar-trigger,
+  .wfu-sidebar-scrim,
+  .wfu-qp-refresh.wfu-spin svg,
+  :root[data-cx-ext-wide-fold-ux-on] :is([class*="_sessionRow_"], [class*="_panelRow_"], [class*="_projectRow_"], [data-row-key]),
+  :root[data-cx-ext-wide-fold-ux-on] [class*="_sidebarCol_"],
+  :root[data-cx-ext-wide-fold-ux-on] [data-rightbar-col] {
+    transition: none !important;
+    animation: none !important;
+  }
+  .wfu-rail-task-btn[data-task-ring="running"] .wfu-task-ring::after {
+    display: none;
+  }
+}

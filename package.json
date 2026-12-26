@@ -1,0 +1,12 @@
+{
+  "name": "wide-fold-ux",
+  "version": "6.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --check web/index.mjs && node tests/runtime.mjs && node tests/layout.mjs && node tests/controls.mjs && node tests/task.mjs && node tests/rail-tasks.mjs && node tests/stats.mjs && node tests/keyboard.mjs && node tests/settings-ime.mjs && node tests/scroll.mjs && node tests/gestures.mjs && node tests/rightbar.mjs && node tests/phone.mjs && node tests/stress.mjs && node tests/motion.mjs && node tests/lifecycle.mjs && node tests/quota.mjs && node tests/performance.mjs",
+    "build": "node scripts/install-local.mjs --zip-only"
+  },
+  "devDependencies": {
+    "playwright": "1.61.0"
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "manifestVersion": 2,
+  "id": "wide-fold-ux",
+  "name": {
+    "en": "Wide Fold UX (iPhone Duo Layout)",
+    "zh-CN": "阔折叠屏原生布局（iPhone Duo 规范）"
+  },
+  "version": "6.0.0",
+  "description": {
+    "en": "Native-grade foldable & wide-touch layout for CodexHost Web: 48 px Duo side rail with session-tab task rings, live quota orbs, context/speed gauge, smooth bidirectional drawer swipes, crease avoidance, and flicker-free IME handling.",
+    "zh-CN": "专为阔折叠屏与宽比例触控设备打造的 CodexHost Web 布局插件：48 px Duo 侧边操作轨集成会话标签任务环、原生双环配额与上下文/速度统计，支持双侧抽屉跟手滑出、折痕避让与输入法防闪烁。"
+  },
+  "details": {
+    "en": "# Wide Fold UX 6.0\n\nA touch-first, crease-aware interface enhancement for CodexHost Web on wide-foldable phones and tablets. Ordinary desktop browsers remain completely untouched in Auto mode.\n\n## Highlights\n- **48 px Duo Side Rail**: Place on left or right edge. Houses sidebar & persistent topbar toggles, up to 3 active/recent task rings synced 1-to-1 with CodexHost session tabs (with completion reminder dots that clear on tap and subtle active highlights), native dual-ring account quota orbs, a compact context/speed gauge popover (context %, output speed, cache hit, cost, quota), and quick composer actions (screenshot, voice, add).\n- **Smooth Bidirectional Drawer Gestures**: Swipe right for sessions, swipe left for right-side tools (preview -> fullscreen -> preview -> close), with GPU pre-sized off-screen drawers, zero tap-jitter misfires, and clean handoff with CodexHost's native phone drawer.\n- **Foldable Reading & IME Ergonomics**: Edge-to-edge canvas, wide-fold crease avoidance for model/reasoning pickers, three touch-target density presets, centered composer with zero right-edge gap, and visualViewport-pinned settings dialogs that stay flicker-free when the virtual keyboard opens.",
+    "zh-CN": "# 阔折叠屏原生布局（Wide Fold UX 6.0）\n\n专为阔折叠屏及宽比例触控设备设计的 CodexHost Web 界面增强插件。默认「自动识别」模式仅在宽比例触控屏生效，不影响普通桌面端浏览器体验。\n\n## 核心特性\n- **48 px Duo 侧边操作轨（支持左/右换边）**：\n  - **顶部导航**：侧边栏开关与默认开启、跨任务持久保持的顶栏切换键。\n  - **会话标签任务环**：与 CodexHost 会话标签页 1:1 严格对齐（顺序固定、增删同步，最多展示 3 项窗口），采用「会话树-简洁」图标外圈状态环；后台任务完成时右上角显示小蓝点提醒，点按即消，当前任务配有轻柔浅色高亮。\n  - **内置双环配额**：直接读取同源配额接口，双环直观呈现 5 小时/周额度，点按弹出详情并支持刷新。\n  - **底部操作与会话统计**：分割线下方集成上下文占用环按钮（点按弹出实时统计浮层：上下文进度条、输出速度、缓存命中、费用、额度），紧接桌面截图、语音输入与添加文件入口。\n- **双侧抽屉跟手手势**：右滑展开左侧会话栏，左滑依次展开右侧工具栏（预览 → 全屏 → 预览 → 关闭）；抽屉采用 GPU 屏外预排版消除首帧重排卡顿，过滤轻触抖动误触发，兼容宿主原生手机抽屉。\n- **阅读与输入法适配**：全面屏无边框画布、内屏横屏折痕避让（模型与推理双栏面板自动避开中轴折痕）、紧凑/均衡/宽松三档触控密度、输入框居中无右侧白边，以及设置弹窗在弹出软键盘时的可视区锁定防闪烁。"
+  },
+  "author": "UR-SillyB",
+  "categories": [
+    "interface"
+  ],
+  "icon": "assets/icon.png",
+  "settingsSchema": [
+    {
+      "key": "activationMode",
+      "type": "select",
+      "default": "auto",
+      "label": {
+        "en": "Activation scope",
+        "zh-CN": "生效范围"
+      },
+      "description": {
+        "en": "Auto detects wide-foldable touch screens (aspect ratio ≤ 1.72) and stays completely off on desktop PCs.",
+        "zh-CN": "「自动识别」仅在阔折叠/宽比例触控屏生效，不影响桌面电脑；「始终生效」可用于桌面浏览器预览。"
+      },
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Auto (Wide-foldable touch screens)",
+            "zh-CN": "自动识别阔折叠触控屏（推荐）"
+          }
+        },
+        {
+          "value": "all-touch",
+          "label": {
+            "en": "All touch devices",
+            "zh-CN": "所有移动端 / 触控设备"
+          }
+        },
+        {
+          "value": "always",
+          "label": {
+            "en": "Always (including desktop preview)",
+            "zh-CN": "始终生效（含桌面端调试）"
+          }
+        }
+      ]
+    },
+    {
+      "key": "duoRailMode",
+      "type": "select",
+      "default": "duo-auto",
+      "label": {
+        "en": "iPhone Duo vertical side rail",
+        "zh-CN": "iPhone Duo 侧边竖向操作轨"
+      },
+      "description": {
+        "en": "Use a 48 px vertical rail to save reading space. Tap the header button to reveal the top bar.",
+        "zh-CN": "用 48 像素侧轨节省阅读高度，点顶栏按钮可随时展开标题和工具。"
+      },
+      "options": [
+        {
+          "value": "duo-auto",
+          "label": {
+            "en": "Duo Auto (Outer portrait & Inner landscape)",
+            "zh-CN": "Duo 智能模式（外屏竖屏与内屏横屏启用，推荐）"
+          }
+        },
+        {
+          "value": "always",
+          "label": {
+            "en": "Always use side rail (all fold postures)",
+            "zh-CN": "全形态始终启用侧边竖向轨"
+          }
+        },
+        {
+          "value": "off",
+          "label": {
+            "en": "Off (Classic topbar layout)",
+            "zh-CN": "关闭（保留传统顶部导航栏）"
+          }
+        }
+      ]
+    },
+    {
+      "key": "duoRailSide",
+      "type": "select",
+      "default": "left",
+      "label": {
+        "en": "Duo side rail placement",
+        "zh-CN": "侧边竖向轨停靠位置"
+      },
+      "description": {
+        "en": "Left edge pairs naturally with left-thumb controls (+, voice, screenshot, quota orb) and right-thumb Send/scroll; switch to Right if preferred.",
+        "zh-CN": "默认停靠左侧，实现双手握持左手控侧轨（侧栏/额度球/+/语音/截图）、右手控发送与滚动的平衡体验；也可按习惯切换右侧。"
+      },
+      "options": [
+        {
+          "value": "left",
+          "label": {
+            "en": "Left edge (Recommended two-thumb balance)",
+            "zh-CN": "左侧停靠（推荐，左右手均衡分工）"
+          }
+        },
+        {
+          "value": "right",
+          "label": {
+            "en": "Right edge (Right-thumb reach)",
+            "zh-CN": "右侧停靠（右手大拇指集中操作）"
+          }
+        }
+      ]
+    },
+    {
+      "key": "embedQuotaOrb",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Built-in quota gauge inside side rail (replaces floating orb)",
+        "zh-CN": "在侧边操作轨原生内置实时用量环（替代悬浮球）"
+      },
+      "description": {
+        "en": "Hides the floating quota orb and renders borderless dual concentric SVG rings with harness icons inside the vertical side rail (matching the native floating orb), plus a click-to-view detail popover.",
+        "zh-CN": "隐藏原悬浮球，在侧边操作轨中部直接绘制无边框、无底色的原生同款双层同心用量环与 Harness 图标（同时显示 Codex 与各 CLI 账号），点击查看各周期详情与重置倒计时。"
+      }
+    },
+    {
+      "key": "railTasks",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Show running & recent tasks in Duo rail",
+        "zh-CN": "在侧边操作轨显示运行中与最近任务"
+      },
+      "description": {
+        "en": "Displays up to 3 recent tasks sorted strictly by time as compact Harness icons with outer status rings and an active highlight. Tap to switch directly.",
+        "zh-CN": "采用「会话树-简洁」风格（图标外圈状态环）在 48 像素侧边操作轨显示最多 3 个按时间固定排序的最近任务并高亮当前任务，点按直接切换。"
+      }
+    },
+    {
+      "key": "redesignSidebar",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Adaptive shortcut dock and session rows",
+        "zh-CN": "自适应快捷栏与会话列表"
+      },
+      "description": {
+        "en": "Show the current task, status and available composer metrics. Keep shortcut labels and wrap device and account names.",
+        "zh-CN": "显示当前任务、状态及宿主提供的上下文和输出速度等。快捷入口保留文字，设备名和账号名可换行。"
+      }
+    },
+    {
+      "key": "railComposerActions",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Move composer shortcuts to the Duo rail",
+        "zh-CN": "将加号、截图与语音入口移到侧轨"
+      },
+      "description": {
+        "en": "Mirror available composer actions on the selected side. Recording controls remain with the composer.",
+        "zh-CN": "跟随侧轨位置，显示当前可用的操作。录音过程中保留原生完成和取消按钮。"
+      }
+    },
+    {
+      "key": "dshTypography",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "DSH Go reading typography & sidebar scale",
+        "zh-CN": "DSH Go 舒适字阶与侧栏视觉尺寸"
+      },
+      "description": {
+        "en": "Use system fonts, more line spacing and distinct heading sizes for chat messages.",
+        "zh-CN": "正文使用系统字体，按屏幕与密度调整字号和行间距，保留代码与标题层级。"
+      }
+    },
+    {
+      "key": "sidebarMode",
+      "type": "select",
+      "default": "adaptive",
+      "label": {
+        "en": "Unfolded sidebar layout",
+        "zh-CN": "内屏展开态会话栏模式"
+      },
+      "description": {
+        "en": "Adaptive uses a split sidebar in landscape at 840 CSS pixels or wider and a drawer elsewhere. Phones keep native navigation.",
+        "zh-CN": "智能模式在宽度达到 840 CSS 像素的内屏横向布局使用常驻分栏，其他内屏布局使用悬浮抽屉。外屏保留原生手势。"
+      },
+      "options": [
+        {
+          "value": "adaptive",
+          "label": {
+            "en": "Adaptive (split in wide landscape)",
+            "zh-CN": "智能自适应（宽屏横向分栏）"
+          }
+        },
+        {
+          "value": "overlay",
+          "label": {
+            "en": "Always floating 320px interactive drawer",
+            "zh-CN": "始终 320px 跟手悬浮抽屉（最大对话宽度）"
+          }
+        },
+        {
+          "value": "split",
+          "label": {
+            "en": "Always split view (≥640px)",
+            "zh-CN": "始终主从双栏分屏（≥640px）"
+          }
+        },
+        {
+          "value": "compact-rail",
+          "label": {
+            "en": "Native 44px compact rail + split",
+            "zh-CN": "原生 44px 紧凑左轨 + 双栏"
+          }
+        }
+      ]
+    },
+    {
+      "key": "splitSidebarWidth",
+      "type": "range",
+      "min": 220,
+      "max": 340,
+      "default": 304,
+      "label": {
+        "en": "Landscape split sidebar width (px)",
+        "zh-CN": "宽屏主从分栏宽度 (px)"
+      },
+      "description": {
+        "en": "Width of the expanded session list in wide (≥840px) Split View.",
+        "zh-CN": "宽屏（≥840px）展开主从分栏时左侧会话列表宽度（默认 304px，对齐 DSH Go 舒适阅读比例）。"
+      }
+    },
+    {
+      "key": "respectFoldCrease",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Respect the fold (Crease avoidance)",
+        "zh-CN": "避开中央折痕盲区（iPhone Duo 规范）"
+      },
+      "description": {
+        "en": "Keeps interactive composer buttons flanked away from the 50% center fold and aligns + / command menus to the left half in unfolded landscape.",
+        "zh-CN": "内屏横屏展开时将输入框按钮分列左右两侧避开 50% 中央折痕，并将加号/指令弹出菜单贴合左半屏展开。"
+      }
+    },
+    {
+      "key": "compactDensity",
+      "type": "select",
+      "default": "balanced",
+      "label": {
+        "en": "Layout density & button size",
+        "zh-CN": "界面密度与按钮尺寸"
+      },
+      "description": {
+        "en": "Unfolded primary buttons are 38, 44 or 46 px. Sidebar buttons are 36, 40 or 44 px. Outer-screen composer buttons remain 36, 38 or 42 px.",
+        "zh-CN": "紧凑、均衡、宽松三档的内屏主按钮分别为 38、44、46 像素，侧栏辅助按钮为 36、40、44 像素。外屏输入栏仍为 36、38、42 像素。"
+      },
+      "options": [
+        {
+          "value": "compact",
+          "label": {
+            "en": "Compact (38 px unfolded)",
+            "zh-CN": "紧凑（内屏 38 像素）"
+          }
+        },
+        {
+          "value": "balanced",
+          "label": {
+            "en": "Balanced (44 px unfolded)",
+            "zh-CN": "均衡（内屏 44 像素，推荐）"
+          }
+        },
+        {
+          "value": "comfortable",
+          "label": {
+            "en": "Comfortable (46 px unfolded)",
+            "zh-CN": "宽松（内屏 46 像素）"
+          }
+        }
+      ]
+    },
+    {
+      "key": "hideBottomDock",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Flush bottom composer & tight 12px chat gap",
+        "zh-CN": "输入框贴底并拉近对话距离"
+      },
+      "description": {
+        "en": "Keep a 12 px message gap and hide the original footer. The adaptive sidebar still shows available usage. Turn off to keep both.",
+        "zh-CN": "保留约 12 像素的对话间距，隐藏输入框下方的原版底栏。自适应侧栏仍显示可用统计。关闭此选项可同时保留两处显示。"
+      }
+    },
+    {
+      "key": "fastRendering",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Reduce blur and shadows",
+        "zh-CN": "减少实时模糊与阴影"
+      },
+      "description": {
+        "en": "Limit backdrop filters and shadows in the composer, header and menus. CodexHost measures chat rows in both modes.",
+        "zh-CN": "简化输入框、顶栏和菜单的背景模糊与阴影。开启或关闭时都由宿主统一测量消息高度。"
+      }
+    },
+    {
+      "key": "edgeToEdge",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Edge-to-edge unfolded canvas",
+        "zh-CN": "内屏全屏贴边（去 8px 外框留白）"
+      },
+      "description": {
+        "en": "Removes the 8px desktop frame margins and rounded outer seams when unfolded.",
+        "zh-CN": "移除内屏展开进入桌面断点后的 8px 桌面外框留白与圆角边线。"
+      }
+    },
+    {
+      "key": "wideContentMeasure",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Wide reading & composer measure",
+        "zh-CN": "放宽对话与代码阅读宽度"
+      },
+      "description": {
+        "en": "Expands chat and composer width for code blocks, diffs, and tables.",
+        "zh-CN": "放宽消息流、代码块与输入卡片最大宽度，充分利用阔折叠横向视野。"
+      }
+    },
+    {
+      "key": "keyboardSlim",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Keyboard slim mode",
+        "zh-CN": "软键盘弹出精简模式"
+      },
+      "description": {
+        "en": "Fit multiline drafts to the available height. Keep toolbar buttons steady and account for keyboards that cover only the visual viewport.",
+        "zh-CN": "根据键盘上方的可用空间调整多行输入高度，保持操作按钮大小不变。兼容只缩小可视区域的浏览器。"
+      }
+    },
+    {
+      "key": "edgeSwipeDrawer",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "en": "Full-screen swipe to toggle sidebar",
+        "zh-CN": "全屏左右滑动呼出/收起侧边栏"
+      },
+      "description": {
+        "en": "Swipe right for sessions. Swipe left once to preview tools and again to expand. Reverse to return or close. Inputs, menus and horizontal scrollers keep their own gestures.",
+        "zh-CN": "右滑查看会话，左滑预览可用工具，再左滑全屏。反向逐级收起。输入框、菜单和横向滚动区保留自身操作。关闭后外屏仍有宿主原生手势。"
+      }
+    },
+    {
+      "key": "showPostureBadge",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "en": "Show Size Class & posture pill",
+        "zh-CN": "显示 Size Class 与形态调试徽标"
+      },
+      "description": {
+        "en": "Displays a subtle pill showing the current Size Class / fold posture and tapping cycles sidebar mode.",
+        "zh-CN": "在角落显示当前 Size Class 与形态，并可点按快速切换侧栏模式。"
+      }
+    }
+  ],
+  "web": {
+    "apiVersion": 1,
+    "entry": "web/index.mjs",
+    "style": "web/style.css"
+  }
+}
