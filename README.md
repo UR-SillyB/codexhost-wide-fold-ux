@@ -6,11 +6,11 @@
 
 ---
 
-## 布局预览
+## 实机布局预览（小米 18 Fold）
 
-| 内屏展开横屏 · 48 px Duo 侧轨 | 上下文与实时统计浮层 | 外屏竖屏 · 暗色模式 |
-| :---: | :---: | :---: |
-| ![内屏展开横屏布局](assets/screen-inner-landscape.png) | ![上下文与实时统计浮层](assets/screen-stats-popover.png) | ![外屏竖屏暗色模式](assets/screen-outer-dark.png) |
+| 内屏展开横屏 · 48 px Duo 侧轨 | 外屏竖屏 · 会话标签与侧轨同步 |
+| :---: | :---: |
+| ![小米 18 Fold 内屏展开横屏布局](assets/screenshot-inner-landscape.jpg) | ![小米 18 Fold 外屏竖屏布局](assets/screenshot-outer-portrait.jpg) |
 
 ---
 
