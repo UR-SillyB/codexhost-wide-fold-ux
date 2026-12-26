@@ -125,6 +125,54 @@ try{
       await gesture(p,preview.left+8,width-10,"#term-tool");
       await settled(p,0);
       console.log("✓ 从右栏左缘起手右滑，即使落在终端区域也可滑出收起");
+
+      // After repeated left/right swipes, light leftward brushes (8px..11px) AND aborted async-open
+      // rightbar swipes (where React commits open AFTER touchend) MUST NEVER flash the rightbar open!
+      await p.evaluate(()=>{
+        const expand=q("[data-sidebar-right-expand]");
+        const origSetTools=window._origSetTools || window.setTools;
+        expand.onclick=e=>{
+          e.stopPropagation();
+          calls.push("open-delayed");
+          setTimeout(()=>origSetTools(true), 35);
+        };
+      });
+      for (let i = 0; i < 4; i++) {
+        await gesture(p, 70, 260);
+        await p.waitForFunction(()=>marked("sidebar-open") && !marked("drawer-dragging"), null, {timeout: 2000});
+        await gesture(p, 260, 40, '[data-cx-region="sidebar"]');
+        await p.waitForFunction(()=>!marked("sidebar-open") && !marked("drawer-dragging"), null, {timeout: 2000});
+      }
+      // 1) Light 9px leftward brush -> must not open or mark right-dragging at all.
+      await p.evaluate(()=>{
+        fire("touchstart", 500);
+        fire("touchmove", 491);
+        fire("touchend", 491);
+      });
+      await p.waitForTimeout(80);
+      assert.equal(await p.evaluate(()=>marked("rightbar-open") || marked("right-dragging")), false);
+      // 2) Short 18px leftward drag released BEFORE delayed React open commits (35ms later) -> must revert silently with zero flash!
+      const flashed = await p.evaluate(async ()=>{
+        let sawFlash = false;
+        const col = q("[data-rightbar-col]");
+        const timer = setInterval(()=>{
+          const r = col.getBoundingClientRect();
+          if (marked("rightbar-open") && !marked("right-dragging") && r.left < innerWidth - 10) sawFlash = true;
+        }, 8);
+        fire("touchstart", 500);
+        fire("touchmove", 482);
+        fire("touchend", 482);
+        await new Promise(r=>setTimeout(r, 260));
+        clearInterval(timer);
+        return { sawFlash, open: marked("rightbar-open"), dragging: marked("right-dragging"), nativeOpen: q('[data-sidebar-right-session="current"]').hasAttribute("data-sidebar-right-open") };
+      });
+      assert.deepEqual(flashed, { sawFlash: false, open: false, dragging: false, nativeOpen: false });
+      await p.evaluate(()=>{
+        const expand=q("[data-sidebar-right-expand]");
+        const origSetTools=window._origSetTools || window.setTools;
+        expand.onclick=e=>{e.stopPropagation();calls.push("open");origSetTools(true);};
+      });
+      console.log("✓ 多次左右滑后轻划及异步打开中止时，右侧栏零闪烁并静默回退");
     }
     if(width===890) {
       // Docked (button-opened) rightbar on >=840px can also be closed by swiping right.

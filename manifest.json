@@ -5,7 +5,7 @@
     "en": "Wide Fold UX (iPhone Duo Layout)",
     "zh-CN": "阔折叠屏原生布局（iPhone Duo 规范）"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": {
     "en": "Native-grade foldable & wide-touch layout for CodexHost Web, tested on Xiaomi 18 Fold: 48 px Duo side rail with session-tab task rings, dual-ring quota orbs, context/speed gauge, smooth bidirectional swipes, crease avoidance, and flicker-free IME.",
     "zh-CN": "专为阔折叠屏打造的 CodexHost Web 布局插件（已在小米 18 Fold 实机测试适配）：48 px Duo 侧边操作轨集成会话标签任务环、双环配额与上下文/速度统计，支持双侧抽屉跟手滑出、折痕避让与输入法防闪烁。"

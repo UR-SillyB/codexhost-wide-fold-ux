@@ -1529,7 +1529,7 @@
   pointer-events: none;
   overflow: hidden;
 }
-:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools]):is([data-cx-ext-wide-fold-ux-rightbar-open], [data-cx-ext-wide-fold-ux-right-dragging]) [data-rightbar-col] {
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-rightbar-open]:not([data-cx-ext-wide-fold-ux-right-dragging]) [data-rightbar-col] {
   position: absolute !important;
   grid-area: 1 / 1 / -1 / -1 !important;
   inset: 0 0 0 auto;
@@ -1549,6 +1549,29 @@
   overflow: hidden;
   transform: translate3d(0, 0, 0);
   transition: none !important;
+  will-change: transform;
+}
+:root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-right-dragging] [data-rightbar-col] {
+  position: absolute !important;
+  grid-area: 1 / 1 / -1 / -1 !important;
+  inset: 0 0 0 auto;
+  z-index: 46;
+  width: var(--wfu-tool-width) !important;
+  max-width: 100%;
+  background: var(--dsw-alias-bg-base) !important;
+  box-shadow: var(--wfu-drawer-shadow);
+  border-radius: 18px 0 0 18px;
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  box-sizing: border-box;
+  contain: style;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  overflow: hidden;
+  transform: translate3d(100%, 0, 0);
+  transition: none !important;
+  animation: none !important;
   will-change: transform;
 }
 :root[data-cx-ext-wide-fold-ux-on][data-cx-ext-wide-fold-ux-overlay-rightbar]:not([data-cx-ext-wide-fold-ux-native-tools])[data-cx-ext-wide-fold-ux-right-expanded] [data-rightbar-col] {

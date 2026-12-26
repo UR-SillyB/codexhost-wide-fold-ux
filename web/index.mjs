@@ -26,6 +26,7 @@ const DEFAULTS = Object.freeze({
 const BROWSER_CHROME_PX = 110;
 const SWIPE_TRIGGER_PX = 48;
 const DRAG_H_SLOP = 5;
+const RIGHT_OPEN_H_SLOP = 12;
 const DRAG_V_SLOP = 12;
 const FLING_VELOCITY = 0.24; // CSS pixels/ms, measured over the last movement only
 const FLING_MIN_PX = 24;     // Prevent tiny tap-jitter from triggering a fling
@@ -671,6 +672,7 @@ export function activate(api) {
   let rightSession = null;
   let overlayDrag = null;
   let settling = null;
+  let pendingRevertClose = null;
   let dragAnims = [];
   let scrubFrame = 0;
 
@@ -1415,6 +1417,7 @@ export function activate(api) {
 
   function setNativeRightOpen(open) {
     if (!appEl) return false;
+    if (open) pendingRevertClose = null;
     if (open === nativeRightOpen()) return true;
     const btn = open ? findNativeRightbarOpenBtn() : findNativeRightbarCloseBtn();
     if (!btn) return false;
@@ -3073,7 +3076,7 @@ export function activate(api) {
     }
     lastRailTasksKey = "";
     rightFromSwipe = rightExpanded = lastRightbarOpen = false;
-    rightSession = observedRightCol = null;
+    rightSession = observedRightCol = pendingRevertClose = null;
     rightObserver.disconnect();
     sizeMount?.dispose();
     sizeMount = null;
@@ -3158,18 +3161,46 @@ export function activate(api) {
 
     const isPhoneAttr = frame.hasAttribute("data-phone");
     const desktopShell = !isPhoneAttr;
-    const sidebarCollapsed = frame.hasAttribute("data-sidebar-collapsed");
-    const sidebarOpen = !sidebarCollapsed;
+    let sidebarCollapsed = frame.hasAttribute("data-sidebar-collapsed");
+    let sidebarOpen = !sidebarCollapsed;
     syncRightObserver();
-    const rightbarOpen = nativeRightOpen();
+    let rightbarOpen = nativeRightOpen();
+    if (pendingRevertClose) {
+      if (win.performance.now() >= pendingRevertClose.until) {
+        pendingRevertClose = null;
+      } else if (pendingRevertClose.side === "right") {
+        if (rightbarOpen) {
+          if (!pendingRevertClose.closeSent) {
+            pendingRevertClose.closeSent = true;
+            setNativeRightOpen(false);
+          }
+          rightbarOpen = false;
+        } else if (pendingRevertClose.closeSent) {
+          pendingRevertClose = null;
+        }
+      } else if (pendingRevertClose.side === "left") {
+        if (sidebarOpen) {
+          if (!pendingRevertClose.closeSent) {
+            pendingRevertClose.closeSent = true;
+            closeExpandedDesktopSidebar();
+          }
+          sidebarOpen = false;
+          sidebarCollapsed = true;
+        } else if (pendingRevertClose.closeSent) {
+          pendingRevertClose = null;
+        }
+      }
+    }
     const toolSurface = rightPanel();
     const sessionId = toolSurface?.dataset.sidebarRightSession ?? null;
     const sessionSwitch = rightSession && rightSession !== sessionId;
     const rightOpeningPending = Boolean(
       (overlayDrag?.side === "right" && overlayDrag.openPending) ||
-      (settling?.side === "right" && settling.openPending)
+      (settling?.side === "right" && settling.openPending) ||
+      pendingRevertClose?.side === "right"
     );
-    if (sessionSwitch || (!rightbarOpen && !rightOpeningPending) || !settings.edgeSwipeDrawer) {
+    const phoneStageRight = isPhoneAttr && centerEl?.closest("[data-phone-stage]")?.dataset.phoneStageActive === "right";
+    if (sessionSwitch || (!rightbarOpen && !rightOpeningPending && !phoneStageRight) || !settings.edgeSwipeDrawer) {
       rightExpanded = false;
       rightFromSwipe = false;
       if (sessionSwitch && (overlayDrag?.side === "right" || settling?.side === "right")) clearOverlayDragState();
@@ -3660,13 +3691,38 @@ export function activate(api) {
     stopGlide();
     const prefix = d.side === "right" ? "right" : "drawer";
     setMark(prefix + "-dragging", true);
-    const glide = {side:d.side, target, split:d.split, phoneBody:d.phoneBody, expandStep:d.expandStep, openPending:Boolean(d.openPending), from:d.p, timer:0};
+    const glide = {side:d.side, target, split:d.split, phoneBody:d.phoneBody, expandStep:d.expandStep, openPending:Boolean(d.openPending), closeSent:false, from:d.p, timer:0};
     settling = glide;
     const finish = () => {
       if (settling !== glide) return;
-      // The native attribute can change synchronously, a frame before update().
-      // Release WAAPI only after the base CSS reflects the committed state.
-      const open = overlayOpen(d.side);
+      const closing = !d.expandStep && !target;
+      let open = overlayOpen(d.side);
+      // If a light swipe opened the drawer asynchronously and then snapped back to 0,
+      // never flash the drawer open when closing or while React is still committing the open/close.
+      if (closing) {
+        if (open) {
+          if (!glide.closeSent) {
+            glide.closeSent = true;
+            if (d.side === "right") setNativeRightOpen(false);
+            else closeExpandedDesktopSidebar();
+          }
+          pendingRevertClose = { side: d.side, until: win.performance.now() + 500, closeSent: true };
+          open = false;
+        } else if (glide.openPending && !glide.closeSent) {
+          pendingRevertClose = { side: d.side, until: win.performance.now() + 500, closeSent: false };
+        }
+        if (d.side === "right" && currentState.phoneShell) {
+          const stage = centerEl?.closest("[data-phone-stage]");
+          if (stage?.dataset.phoneStageActive === "right") {
+            const targets = rightPanel()?.querySelectorAll("[data-sidebar-right-motion-target]") ?? [];
+            for (const el of [stage, stage.querySelector('[class*="_phoneBackdrop_"]'), ...targets]) {
+              for (const anim of el?.getAnimations?.() ?? []) {
+                if (anim.constructor === win.Animation && anim.playState === "running") anim.finish();
+              }
+            }
+          }
+        }
+      }
       if (d.side === "right") {
         if (d.expandStep || !open) rightExpanded = Boolean(open && target);
         setMark("right-expanded", rightExpanded);
@@ -3680,20 +3736,28 @@ export function activate(api) {
     const commit = () => {
       if (settling !== glide || glide.afterCollapse || signal.aborted) return;
       clearGlideTimer(glide);
-      // A system cancel (or a reduced-motion release) can land in the
-      // same event as .click(), before React has committed the open flag.
-      if (d.openPending && !overlayOpen(d.side)) {
-        d.openPending = false;
-        glide.timer = later(commit, 0);
+      // A system cancel (or a light swipe aborted before React commits open) can land
+      // before the host commits the open flag. Wait briefly, then guard via pendingRevertClose.
+      if (glide.openPending && !overlayOpen(d.side)) {
+        if (!d.expandStep && !target) {
+          pendingRevertClose = { side: d.side, until: win.performance.now() + 500, closeSent: false };
+          finish();
+          return;
+        }
+        glide.openPending = false;
+        glide.timer = later(commit, 16);
         return;
       }
       if (!d.expandStep && !target && overlayOpen(d.side)) {
-        if (d.side === "right") setNativeRightOpen(false);
-        else closeExpandedDesktopSidebar();
+        if (!glide.closeSent) {
+          glide.closeSent = true;
+          if (d.side === "right") setNativeRightOpen(false);
+          else closeExpandedDesktopSidebar();
+        }
         // Keep the last animation frame until React commits the collapsed flag.
         if (overlayOpen(d.side)) {
           glide.afterCollapse = finish;
-          glide.timer = later(finish, 120);
+          glide.timer = later(finish, 180);
           return;
         }
       }
@@ -3792,6 +3856,11 @@ export function activate(api) {
         return;
       }
       if (ax < DRAG_H_SLOP || ax < ay * 1.2) return;
+      // Require a slightly clearer horizontal stroke before opening the rightbar from rest
+      // so light brushes or tiny left jitters after closing the left sidebar never flash it.
+      const openingClosedRight = (!d.side && dx < 0) ||
+        (settling && !settling.target && !settling.expandStep && settling.side === "left" && dx < 0);
+      if (openingClosedRight && (ax < RIGHT_OPEN_H_SLOP || ax < ay * 1.35)) return;
       // Finalize any pending collapse from a just-finished close so rapid back-and-forth
       // swipes never collide with stale pre-collapse attributes.
       if (settling?.afterCollapse && !overlayOpen(settling.side)) {
@@ -3881,8 +3950,6 @@ export function activate(api) {
         if (glide) d.startOpen = Boolean(glide.target);
       }
       stopGlide();
-      d.locked = true;
-      setMark(d.side === "right" ? "right-dragging" : "drawer-dragging", true);
       if (!overlayOpen(d.side)) {
         const opened = d.side === "right" ? setNativeRightOpen(true) : openCollapsedDesktopSidebar();
         if (!opened) {
@@ -3900,6 +3967,8 @@ export function activate(api) {
           }, 350);
         }
       }
+      d.locked = true;
+      setMark(d.side === "right" ? "right-dragging" : "drawer-dragging", true);
       animateOverlay(d, 0, 1, {duration:1000, easing:"linear", fill:"both"}, true);
       if (doc.activeElement?.matches('input, textarea, [contenteditable=""], [contenteditable="true"]')) {
         doc.activeElement.blur();
