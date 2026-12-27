@@ -66,7 +66,7 @@ try {
   await frame(p,4);
   await p.evaluate(()=>{
     const el=document.createElement("div");
-    el.className="_portal_gt49w_72";
+    el.className="_portal_1o6ec_78";
     el.id="portal";
     el.style.cssText="width:450px;min-width:350px;left:56px;top:20px;height:120px;";
     document.body.append(el);

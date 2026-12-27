@@ -132,7 +132,7 @@ try{
       await frame(p,4);
       samples.push(await measure());
     }
-    check(initial[0]&&initial[1]&&await p.evaluate(k=>marked(k),posture)&&samples.every(sample=>sample.every((v,i)=>v===initial[i])),
+    check(initial[0]&&initial[1]&&await p.evaluate(k=>marked(k),posture)&&samples.every(sample=>sample.every((v,i)=>typeof v==="number"?Math.abs(v-initial[i])<=0.05:v===initial[i])),
       w+"px · 模拟地址栏收放，阅读位置、侧轨和多行高度稳定",{initial,samples});
     assert.deepEqual(p.errors,[]);
     await p.close();

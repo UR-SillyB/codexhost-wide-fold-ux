@@ -25,7 +25,7 @@ function sizes([primary,secondary,icons,dock,rail]){
     }
     if(glyph&&Math.abs(el.querySelector("svg").getBoundingClientRect().width-glyph)>0.2)errors.push([label,"icon",glyph]);
   };
-  const small=[...side.querySelectorAll('[data-history-navigation] button,[class*="_toggle_bzoc2_"],[class*="_sectionHeader_smt0v_"] button,[class*="_action_1lk9v_"],[class*="_addButton_w277e_"],[class*="_footArea_"] [class*="_iconButton_"]')];
+  const small=[...side.querySelectorAll('[data-history-navigation] button,[class*="_toggle_bzoc2_"],[class*="_toggle_6lxy2_"],[class*="_sectionHeader_smt0v_"] button,[class*="_sectionHeader_5ysh_"] button,[class*="_action_1lk9v_"],[class*="_addButton_w277e_"],[class*="_footArea_"] [class*="_iconButton_"]')];
   const visible=small.filter(el=>el.getClientRects().length>0);
   if(visible.length<10)errors.push(["missing",visible.map(el=>el.ariaLabel)]);
   for(const el of visible)expect(el,secondary,secondary,icons);
@@ -34,7 +34,7 @@ function sizes([primary,secondary,icons,dock,rail]){
   for(const el of side.querySelectorAll('[class*="_footArea_"] button'))expect(el,secondary,secondary);
   for(const el of app.querySelectorAll('.wfu-rail-btn:not([hidden])'))expect(el,rail,rail);
   expect(q('[data-primary-mode]'),primary,primary,icons-2);
-  for(const container of side.querySelectorAll('[class*="_logoRow_"], [class*="_sectionHeader_smt0v_"],[class*="_footArea_"],[class*="_panelList_"]')){
+  for(const container of side.querySelectorAll('[class*="_logoRow_"], [class*="_sectionHeader_smt0v_"], [class*="_sectionHeader_5ysh_"],[class*="_footArea_"],[class*="_panelList_"]')){
     const seen=[];
     for(const btn of container.querySelectorAll("button")){
       const rect=btn.getBoundingClientRect();
@@ -97,7 +97,7 @@ try{
   await fitTouchWindow(p);
   await check(p,"235px 高 · 侧栏可滚动到工作区和设置，没有被截断",()=>{
     const side=q('[data-cx-region="sidebar"]');
-    const list=side.querySelector('[class*="_list_smt0v_"]');
+    const list=side.querySelector('[class*="_list_smt0v_"], [class*="_list_5ysh_"]');
     const newBtn=side.querySelector('[class*="_newSession_"]').getBoundingClientRect();
     const history=side.querySelector("[data-history-navigation]").getBoundingClientRect();
     side.scrollTop=side.scrollHeight;
@@ -110,7 +110,7 @@ try{
   await p.setViewportSize({width:850,height:600});
   await p.evaluate(()=>configure({compactDensity:"balanced",splitSidebarWidth:304}));
   await frame(p,6);
-  await p.locator('[class*="_searchButton_smt0v_"]').tap({timeout:3000});
+  await p.locator('[class*="_searchButton_smt0v_"], [class*="_searchButton_5ysh_"]').first().tap({timeout:3000});
   await p.waitForTimeout(360);
   await check(p,"放大搜索按钮后，轻触打开并聚焦宿主搜索框",()=>{
     const input=document.activeElement, r=input.getBoundingClientRect();
@@ -129,7 +129,10 @@ try{
     const slot=document.createElement("div");
     slot.className="_toBottomSlot_ls7nf_403";
     slot.innerHTML='<button class="_toBottom_ls7nf_403" aria-label="回到底部"></button>';
-    if(q('[data-composer-variant]').className.includes("_3dbeb_")){
+    if(q('[data-composer-variant]').className.includes("_q7834_")){
+      slot.className="_toBottomSlot_w9rso_349";
+      slot.firstChild.className="_toBottom_w9rso_349";
+    }else if(q('[data-composer-variant]').className.includes("_3dbeb_")){
       slot.className="_toBottomSlot_16lcz_389";
       slot.firstChild.className="_toBottom_16lcz_389";
     }

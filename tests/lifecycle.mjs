@@ -18,8 +18,8 @@ try {
     const seat=document.createElement("span");
     seat.dataset.toolbarFixed="voice";
     seat.id="voice";
-    seat.className="_entry_1rdfy_2";
-    seat.innerHTML='<button class="_icon_1rdfy_42" aria-label="语音输入" disabled>录音</button>';
+    seat.className="_entry_xtmb3_2";
+    seat.innerHTML='<button class="_icon_xtmb3_42" aria-label="语音输入" disabled>录音</button>';
     q('[data-composer-toolbar]').append(seat);
   });
   await verify(p,"异步出现的语音入口与禁用状态同步",()=>{

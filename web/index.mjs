@@ -761,7 +761,7 @@ export function activate(api) {
       clearPortalMenuPlacement();
       return;
     }
-    const portal = doc.querySelector('body > [class*="_portal_gt49w_"]');
+    const portal = doc.querySelector('body > :is([class*="_portal_gt49w_"], [class*="_portal_1o6ec_"])');
     if (!portal) {
       clearPortalMenuPlacement();
       return;
@@ -1647,10 +1647,10 @@ export function activate(api) {
       return card.querySelector('button[class*="_add_"], button[aria-label*="添加文件"]');
     }
     if (kind === "screenshot") {
-      return card.querySelector('button[aria-label*="截图"], button[aria-label*="Screenshot"], button[class*="_entry_1ojdk"]');
+      return card.querySelector('button[aria-label*="截图"], button[aria-label*="Screenshot"], button[class*="_entry_1ojdk"], button[class*="_entry_w53x0_"]');
     }
     if (kind === "voice") {
-      return card.querySelector('button[class*="_icon_1rdfy"], [data-toolbar-fixed="voice"] button') ??
+      return card.querySelector('button[class*="_icon_1rdfy"], button[class*="_icon_xtmb3_"], [data-toolbar-fixed="voice"] button') ??
         [...card.querySelectorAll('button[aria-label*="语音输入"], button[aria-label="Voice input" i]')]
           .find(btn => !btn.closest("[data-live], [data-trigger-menu], [data-menu-material]"));
     }
@@ -3077,6 +3077,7 @@ export function activate(api) {
   // Watch only the ancestor chain of the composer. This catches React replacing
   // the whole toolbar, without observing streamed text or the transcript subtree.
   let observedToolbar = null;
+  let observedDockParent = null;
   let watchedCenter = null;
   const composerPathObserver = new MutationObserver(() => {
     if (!currentState.active || signal.aborted) return;
@@ -3149,7 +3150,8 @@ export function activate(api) {
   function syncOverlaySlotObserver() {
     const toolbar = centerEl?.querySelector('[data-split-focused="true"] [data-composer-toolbar]') ??
       centerEl?.querySelector("[data-composer-toolbar]") ?? null;
-    if (toolbar !== observedToolbar || centerEl !== watchedCenter) {
+    const dockParent = activeDock()?.parentElement ?? null;
+    if (toolbar !== observedToolbar || dockParent !== observedDockParent || centerEl !== watchedCenter) {
       toolbarObserver.disconnect();
       composerPathObserver.disconnect();
       if (centerEl !== watchedCenter) {
@@ -3158,8 +3160,14 @@ export function activate(api) {
           attributeFilter:["data-split-focused", "data-split-session"]});
       }
       watchedCenter = centerEl;
-      for (let el = toolbar?.parentElement ?? activeDock()?.parentElement ?? centerEl; el && el !== appEl; el = el.parentElement) {
+      observedDockParent = dockParent;
+      for (let el = toolbar?.parentElement ?? dockParent ?? centerEl; el && el !== appEl; el = el.parentElement) {
         composerPathObserver.observe(el, {childList:true});
+      }
+      // In 0.64.0+ [data-composer-dock] sits inside _dockSurface_, a sibling of _cardStack_.
+      // Observe dockParent as well so replacing the dock immediately updates Duo rail stats.
+      if (dockParent && dockParent !== appEl) {
+        composerPathObserver.observe(dockParent, {childList:true});
       }
       observedToolbar = toolbar;
       if (toolbar) toolbarObserver.observe(toolbar, {
@@ -3312,7 +3320,7 @@ export function activate(api) {
     clearSheetMotion();
     toolbarObserver.disconnect();
     composerPathObserver.disconnect();
-    watchedCenter = observedToolbar = observedDrawerEl = observedOverlaySlot = observedTopbar = null;
+    watchedCenter = observedToolbar = observedDockParent = observedDrawerEl = observedOverlaySlot = observedTopbar = null;
     for (const source of railSources) {
       if (!signal.aborted && source.isConnected) api.dom.unmark(source, "rail-source");
     }
@@ -3637,7 +3645,7 @@ export function activate(api) {
 
   /* ---- Unified full-screen horizontal swipe coordination ---- */
   const SWIPE_EXCLUDE =
-    'input, textarea, select, [data-input-scroll], [data-composer-input], [data-toolbar-scroll], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="listbox"], [role="tablist"], [data-ui-card], [data-ui-card-wrapper], [data-summary-island-action], [data-menu-material], [data-bottom-sheet], canvas, iframe, video, [data-sidebar-terminal], [data-dockkit-host="float"], [data-dockkit-divider], [data-dockkit-strip-tabs], [data-trigger-menu], [role="menu"], .wfu-quota-popover, [class*="_menu_otu94_"], [class*="_portal_gt49w_"]';
+    'input, textarea, select, [data-input-scroll], [data-composer-input], [data-toolbar-scroll], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="listbox"], [role="tablist"], [data-ui-card], [data-ui-card-wrapper], [data-summary-island-action], [data-menu-material], [data-bottom-sheet], canvas, iframe, video, [data-sidebar-terminal], [data-dockkit-host="float"], [data-dockkit-divider], [data-dockkit-strip-tabs], [data-trigger-menu], [role="menu"], .wfu-quota-popover, [class*="_menu_otu94_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"]';
 
   function hasHorizontalScroller(target, stopAt, dx = 0) {
     let el = target instanceof Element ? target : null;
@@ -4631,7 +4639,7 @@ export function activate(api) {
   const bodyPortalObserver = new MutationObserver(records => {
     if (!currentState.active || signal.aborted) return;
     if (trackedPortalMenu || trackedModelMenu || records.some(r => [...r.addedNodes].some(node =>
-        node.nodeType === 1 && node.matches('[class*="_menu_"], [class*="_portal_gt49w_"]')))) scheduleMenus();
+        node.nodeType === 1 && node.matches('[class*="_menu_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"]')))) scheduleMenus();
   });
   bodyPortalObserver.observe(doc.body, { childList: true });
 

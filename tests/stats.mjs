@@ -136,6 +136,7 @@ try {
       liveDock.replaceWith(next);
       window.liveDock=next;
     });
+    await frame(p,3);
     assert.deepEqual(await popValues(),[["other-0","","120K tokens"]]);
     console.log("✓",width,"px · 切会话立即清除旧值，识别无障碍标签和替换后的底栏");
 

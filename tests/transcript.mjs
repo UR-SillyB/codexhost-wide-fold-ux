@@ -8,17 +8,18 @@ export function mountTranscript({rows=54, virtual=true, lines=1}={}) {
   q("[data-conversation-content]").dataset.contentPhase="active";
   const stack=q('[class*="_composerHero_"]');
   if (stack) {
-    stack.classList.remove("_composerHero_qc5ys_1173");
+    stack.classList.remove("_composerHero_qc5ys_1173","_composerHero_m9kp9_1179");
     stack.querySelector(':scope > [class*="_root_1muhg_"]')?.remove();
   }
   q("[data-composer-top-bar]")?.remove();
   const variant=q('[data-composer-variant]');
   variant.dataset.composerVariant='normal';
-  const updated=variant.className.includes("_3dbeb_");
-  variant.classList.remove('_hero_1ef1e_27','_hero_3dbeb_27');
+  const v064=variant.className.includes("_q7834_");
+  const updated=variant.className.includes("_3dbeb_") || v064;
+  variant.classList.remove('_hero_1ef1e_27','_hero_3dbeb_27','_hero_q7834_17');
   q('[data-composer-placeholder]')?.remove();
   const editor=q('[data-composer-input]');
-  editor.classList.remove('_inputDisabled_1ef1e_395','_inputDisabled_3dbeb_408');
+  editor.classList.remove('_inputDisabled_1ef1e_395','_inputDisabled_3dbeb_408','_inputDisabled_q7834_408');
   editor.removeAttribute('inert');
   editor.removeAttribute('aria-disabled');
   editor.setAttribute('contenteditable','true');
@@ -36,7 +37,7 @@ export function mountTranscript({rows=54, virtual=true, lines=1}={}) {
   frame.className="_frame_ls7nf_1";
   if(virtual)frame.dataset.chatVirtualized="";
   frame.innerHTML='<div class="_root_ls7nf_9"><div class="_scroll_ls7nf_20" data-conversation-scroll id="transcript"><div class="_column_ls7nf_87" data-chat-flow></div></div></div>';
-  const listClass=cls=>updated?cls.replaceAll("_ls7nf_","_16lcz_"):cls;
+  const listClass=cls=>v064?cls.replaceAll("_ls7nf_","_w9rso_"):updated?cls.replaceAll("_ls7nf_","_16lcz_"):cls;
   frame.className=listClass(frame.className);
   frame.innerHTML=listClass(frame.innerHTML);
   parent.insertBefore(frame,composer);

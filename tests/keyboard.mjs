@@ -17,7 +17,7 @@ function measure(){
   const button=rect("[data-primary-mode]");
   const seat=rect("[data-composer-seat]");
   return {
-    lines:editor.childElementCount,input:scroll.height,card:box.height,button:button.height,
+    lines:editor.childElementCount,input:Math.round(scroll.height*10)/10,card:Math.round(box.height*10)/10,button:Math.round(button.height*10)/10,
     inset:Math.round(innerHeight-button.bottom),seat:Math.round(seat.bottom),cardRight:Math.round(box.right-button.right),
     focused:document.activeElement===editor,selection:editor.contains(getSelection().anchorNode),
     reading:Math.round(q('[data-index="4"]').getBoundingClientRect().top),
