@@ -39,7 +39,7 @@ const DSH_ACCENT_IDS = DSH_ACCENTS.map(a => a.id);
 const BROWSER_CHROME_PX = 110;
 const SWIPE_TRIGGER_PX = 48;
 const DRAG_H_SLOP = 5;
-const RIGHT_OPEN_H_SLOP = 12;
+const RIGHT_OPEN_H_SLOP = 8;
 const DRAG_V_SLOP = 12;
 const FLING_VELOCITY = 0.24; // CSS pixels/ms, measured over the last movement only
 const FLING_MIN_PX = 24;     // Prevent tiny tap-jitter from triggering a fling
@@ -761,7 +761,7 @@ export function activate(api) {
       clearPortalMenuPlacement();
       return;
     }
-    const portal = doc.querySelector('body > :is([class*="_portal_gt49w_"], [class*="_portal_1o6ec_"])');
+    const portal = doc.querySelector('body > :is([class*="_portal_gt49w_"], [class*="_portal_1o6ec_"], [class*="_portal_118aq_"])');
     if (!portal) {
       clearPortalMenuPlacement();
       return;
@@ -1647,10 +1647,10 @@ export function activate(api) {
       return card.querySelector('button[class*="_add_"], button[aria-label*="添加文件"]');
     }
     if (kind === "screenshot") {
-      return card.querySelector('button[aria-label*="截图"], button[aria-label*="Screenshot"], button[class*="_entry_1ojdk"], button[class*="_entry_w53x0_"]');
+      return card.querySelector('button[aria-label*="截图"], button[aria-label*="Screenshot"], button[class*="_entry_1ojdk"], button[class*="_entry_w53x0_"], button[class*="_entry_zw4le_"]');
     }
     if (kind === "voice") {
-      return card.querySelector('button[class*="_icon_1rdfy"], button[class*="_icon_xtmb3_"], [data-toolbar-fixed="voice"] button') ??
+      return card.querySelector('button[class*="_icon_1rdfy"], button[class*="_icon_xtmb3_"], button[class*="_icon_1exla_"], [data-toolbar-fixed="voice"] button') ??
         [...card.querySelectorAll('button[aria-label*="语音输入"], button[aria-label="Voice input" i]')]
           .find(btn => !btn.closest("[data-live], [data-trigger-menu], [data-menu-material]"));
     }
@@ -3645,7 +3645,7 @@ export function activate(api) {
 
   /* ---- Unified full-screen horizontal swipe coordination ---- */
   const SWIPE_EXCLUDE =
-    'input, textarea, select, [data-input-scroll], [data-composer-input], [data-toolbar-scroll], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="listbox"], [role="tablist"], [data-ui-card], [data-ui-card-wrapper], [data-summary-island-action], [data-menu-material], [data-bottom-sheet], canvas, iframe, video, [data-sidebar-terminal], [data-dockkit-host="float"], [data-dockkit-divider], [data-dockkit-strip-tabs], [data-trigger-menu], [role="menu"], .wfu-quota-popover, [class*="_menu_otu94_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"]';
+    'input, textarea, select, [data-input-scroll], [data-composer-input], [data-toolbar-scroll], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="listbox"], [role="tablist"], [data-ui-card], [data-ui-card-wrapper], [data-summary-island-action], [data-menu-material], [data-bottom-sheet], canvas, iframe, video, [data-sidebar-terminal], [data-dockkit-host="float"], [data-dockkit-divider], [data-dockkit-strip-tabs], [data-trigger-menu], [role="menu"], .wfu-quota-popover, [class*="_menu_otu94_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"], [class*="_portal_118aq_"]';
 
   function hasHorizontalScroller(target, stopAt, dx = 0) {
     let el = target instanceof Element ? target : null;
@@ -4095,7 +4095,7 @@ export function activate(api) {
       // so light brushes or tiny left jitters after closing the left sidebar never flash it.
       const openingClosedRight = (!d.side && dx < 0) ||
         (settling && !settling.target && !settling.expandStep && settling.side === "left" && dx < 0);
-      if (openingClosedRight && (ax < RIGHT_OPEN_H_SLOP || ax < ay * 1.35)) return;
+      if (openingClosedRight && (ax < RIGHT_OPEN_H_SLOP || ax < ay * 1.25)) return;
       // Finalize any pending collapse from a just-finished close so rapid back-and-forth
       // swipes never collide with stale pre-collapse attributes.
       if (settling?.afterCollapse && !overlayOpen(settling.side)) {
@@ -4204,6 +4204,17 @@ export function activate(api) {
       }
       d.locked = true;
       setMark(d.side === "right" ? "right-dragging" : "drawer-dragging", true);
+      if (d.side === "right" && currentState.phoneShell) {
+        const stage = centerEl?.closest("[data-phone-stage]");
+        if (stage?.dataset.phoneStageActive === "right") {
+          const targets = rightPanel()?.querySelectorAll("[data-sidebar-right-motion-target]") ?? [];
+          for (const el of [stage, stage.querySelector('[class*="_phoneBackdrop_"]'), ...targets]) {
+            for (const anim of el?.getAnimations?.() ?? []) {
+              if (anim.constructor === win.Animation && anim.playState === "running") anim.cancel();
+            }
+          }
+        }
+      }
       animateOverlay(d, 0, 1, {duration:1000, easing:"linear", fill:"both"}, true);
       if (doc.activeElement?.matches('input, textarea, [contenteditable=""], [contenteditable="true"]')) {
         doc.activeElement.blur();
@@ -4223,7 +4234,7 @@ export function activate(api) {
     if (!d || e.pointerType !== "touch" || !e.isPrimary || e.defaultPrevented) return;
     moveOverlay(d, e, e.timeStamp);
     if (!d.locked || overlayDrag !== d) return;
-    if (currentState.nativeTools && d.expandStep) e.stopPropagation();
+    if (currentState.nativeTools && d.side === "right") e.stopPropagation();
     if (currentState.phoneShell && e.cancelable) e.preventDefault();
   }, {capture:true, passive:false, signal});
 
@@ -4353,7 +4364,7 @@ export function activate(api) {
         const t = e.touches[0];
         if (t?.identifier !== overlayDrag.id) return;
         moveOverlay(overlayDrag, t, e.timeStamp);
-        if (currentState.nativeTools && overlayDrag?.locked && (overlayDrag.expandStep || overlayDrag.nativeFallbackClose)) {
+        if (currentState.nativeTools && overlayDrag?.locked && overlayDrag.side === "right") {
           // A native rightbar cannot tell full from preview. Let its
           // unclaimed touchend clean up normally without collapsing twice.
           e.stopPropagation();
@@ -4639,7 +4650,7 @@ export function activate(api) {
   const bodyPortalObserver = new MutationObserver(records => {
     if (!currentState.active || signal.aborted) return;
     if (trackedPortalMenu || trackedModelMenu || records.some(r => [...r.addedNodes].some(node =>
-        node.nodeType === 1 && node.matches('[class*="_menu_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"]')))) scheduleMenus();
+        node.nodeType === 1 && node.matches('[class*="_menu_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"], [class*="_portal_118aq_"]')))) scheduleMenus();
   });
   bodyPortalObserver.observe(doc.body, { childList: true });
 

@@ -5,7 +5,7 @@
     "en": "Wide Fold UX · DSH Mist Glass",
     "zh-CN": "阔折叠屏原生布局（DSH 雾蓝玻璃）"
   },
-  "version": "1.1.2",
+  "version": "1.1.4",
   "description": {
     "en": "DSH Go Mist Glass theme with 6 low-chroma accents and native-grade foldable layout for CodexHost Web: 48 px Duo side rail with task rings, dual-ring quota orbs, context/speed gauge, bidirectional swipes, crease avoidance, and flicker-free IME.",
     "zh-CN": "融合 DSH Go 雾蓝玻璃视觉（Mist Glass）与 6 套低饱和配色的阔折叠屏布局插件（已在小米 18 Fold 实机测试适配）：48 px Duo 侧边操作轨集成任务环、双环配额、上下文/速度统计与一键换肤，支持双侧抽屉跟手滑出、折痕避让与输入法防闪烁。"
