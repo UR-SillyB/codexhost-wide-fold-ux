@@ -8,18 +8,19 @@ export function mountTranscript({rows=54, virtual=true, lines=1}={}) {
   q("[data-conversation-content]").dataset.contentPhase="active";
   const stack=q('[class*="_composerHero_"]');
   if (stack) {
-    stack.classList.remove("_composerHero_qc5ys_1173","_composerHero_m9kp9_1179");
+    stack.classList.remove("_composerHero_qc5ys_1173","_composerHero_m9kp9_1179","_composerHero_14or8_1198");
     stack.querySelector(':scope > [class*="_root_1muhg_"]')?.remove();
   }
   q("[data-composer-top-bar]")?.remove();
   const variant=q('[data-composer-variant]');
   variant.dataset.composerVariant='normal';
-  const v064=variant.className.includes("_q7834_");
+  const v067=variant.className.includes("_ayb7y_");
+  const v064=variant.className.includes("_q7834_") || v067;
   const updated=variant.className.includes("_3dbeb_") || v064;
-  variant.classList.remove('_hero_1ef1e_27','_hero_3dbeb_27','_hero_q7834_17');
+  variant.classList.remove('_hero_1ef1e_27','_hero_3dbeb_27','_hero_q7834_17','_hero_ayb7y_23');
   q('[data-composer-placeholder]')?.remove();
   const editor=q('[data-composer-input]');
-  editor.classList.remove('_inputDisabled_1ef1e_395','_inputDisabled_3dbeb_408','_inputDisabled_q7834_408');
+  editor.classList.remove('_inputDisabled_1ef1e_395','_inputDisabled_3dbeb_408','_inputDisabled_q7834_408','_inputDisabled_ayb7y_428');
   editor.removeAttribute('inert');
   editor.removeAttribute('aria-disabled');
   editor.setAttribute('contenteditable','true');

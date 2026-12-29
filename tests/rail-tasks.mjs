@@ -116,7 +116,7 @@ try {
     // 5. Real-world sidebar DOM mix: running + 12分钟刚刚结束 + 2小时前空闲; only first 2 show (not forced to 3!).
     await p.setViewportSize({width, height: 560});
     await p.evaluate(() => {
-      const list = q('[class*="_list_smt0v_"], [class*="_list_5ysh_"]') || q('[data-cx-region="sidebar"]');
+      const list = q('[class*="_list_smt0v_"], [class*="_list_5ysh_"], [class*="_list_9fvwg_"]') || q('[data-cx-region="sidebar"]');
       list.querySelectorAll("[data-row-key]").forEach(el => el.remove());
       const mkRow = (rk, title, html, extra = {}) => {
         const row = document.createElement("div");
@@ -161,7 +161,7 @@ try {
           { sessionId: "tab-c", lastVisitedAt: now - 60_000, target: "tab-c" },
         ],
       }));
-      const list = q('[class*="_list_smt0v_"], [class*="_list_5ysh_"]') || q('[data-cx-region="sidebar"]');
+      const list = q('[class*="_list_smt0v_"], [class*="_list_5ysh_"], [class*="_list_9fvwg_"]') || q('[data-cx-region="sidebar"]');
       list.querySelectorAll("[data-row-key]").forEach(el => el.remove());
       const mkRow = (rk, title, html) => {
         const row = document.createElement("div");

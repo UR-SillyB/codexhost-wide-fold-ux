@@ -17,14 +17,14 @@ async function picker(page) {
   await page.evaluate(() => {
     const el = document.createElement("div");
     el.id = "picker";
-    el.className = "_menu_otu94_126 _modelOpen_otu94_587 _modelReplace_otu94_167";
-    el.innerHTML = `<div class="_panel_otu94_138 _modelPanel_otu94_153" data-menu-material>
-      <div class="_panelHeader_otu94_192"><button class="_backButton_otu94_179">‹</button>模型</div>
-      <div class="_searchRow_otu94_314"><label class="_search_otu94_314"><input placeholder="搜索模型"></label></div>
-      <div class="_groups_otu94_372">${Array.from({length:20},(_,i)=>'<div class="_modelRow_otu94_382"><button class="_option_otu94_392">模型 '+(i+1)+'</button></div>').join("")}</div>
-    </div><div class="_panel_otu94_138 _thinkingPanel_otu94_175" data-menu-material>
-    <div class="_panelHeader_otu94_192">推理强度</div>
-    <div class="_thinkingOptions_otu94_187"><div style="height:350px">标准</div></div></div>`;
+    el.className = "_menu_l6n4n_126 _modelOpen_l6n4n_593 _modelReplace_l6n4n_167";
+    el.innerHTML = `<div class="_panel_l6n4n_138 _modelPanel_l6n4n_153" data-menu-material>
+      <div class="_panelHeader_l6n4n_192"><button class="_backButton_l6n4n_179">‹</button>模型</div>
+      <div class="_searchRow_l6n4n_320"><label class="_search_l6n4n_320"><input placeholder="搜索模型"></label></div>
+      <div class="_groups_l6n4n_378">${Array.from({length:20},(_,i)=>'<div class="_modelRow_l6n4n_388"><button class="_option_l6n4n_398">模型 '+(i+1)+'</button></div>').join("")}</div>
+    </div><div class="_panel_l6n4n_138 _thinkingPanel_l6n4n_175" data-menu-material>
+    <div class="_panelHeader_l6n4n_192">推理强度</div>
+    <div class="_thinkingOptions_l6n4n_187"><div style="height:350px">标准</div></div></div>`;
     document.body.append(el);
   });
   await frame(page);
@@ -66,7 +66,7 @@ try {
   await frame(p,4);
   await p.evaluate(()=>{
     const el=document.createElement("div");
-    el.className="_portal_1o6ec_78";
+    el.className="_portal_118aq_90";
     el.id="portal";
     el.style.cssText="width:450px;min-width:350px;left:56px;top:20px;height:120px;";
     document.body.append(el);

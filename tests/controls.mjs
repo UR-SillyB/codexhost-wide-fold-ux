@@ -25,16 +25,16 @@ function sizes([primary,secondary,icons,dock,rail]){
     }
     if(glyph&&Math.abs(el.querySelector("svg").getBoundingClientRect().width-glyph)>0.2)errors.push([label,"icon",glyph]);
   };
-  const small=[...side.querySelectorAll('[data-history-navigation] button,[class*="_toggle_bzoc2_"],[class*="_toggle_6lxy2_"],[class*="_sectionHeader_smt0v_"] button,[class*="_sectionHeader_5ysh_"] button,[class*="_action_1lk9v_"],[class*="_addButton_w277e_"],[class*="_footArea_"] [class*="_iconButton_"]')];
+  const small=[...side.querySelectorAll('[data-history-navigation] button,[class*="_toggle_bzoc2_"],[class*="_toggle_6lxy2_"],[class*="_toggle_1t1e0_"],[class*="_sectionHeader_smt0v_"] button,[class*="_sectionHeader_5ysh_"] button,[class*="_sectionHeader_9fvwg_"] button,[class*="_action_1lk9v_"],[class*="_addButton_w277e_"],[class*="_addButton_16qra_"],[class*="_footArea_"] [class*="_iconButton_"]')];
   const visible=small.filter(el=>el.getClientRects().length>0);
   if(visible.length<10)errors.push(["missing",visible.map(el=>el.ariaLabel)]);
   for(const el of visible)expect(el,secondary,secondary,icons);
   expect(side.querySelector('[class*="_newSession_"]'),120,primary,icons);
-  for(const el of side.querySelectorAll('[class*="_panelRow_"]'))expect(el,44,dock,icons);
+  for(const el of side.querySelectorAll('[class*="_panelRow_"]'))expect(el,side.querySelectorAll('[class*="_panelRow_"]').length>=5?36:44,dock,icons);
   for(const el of side.querySelectorAll('[class*="_footArea_"] button'))expect(el,secondary,secondary);
   for(const el of app.querySelectorAll('.wfu-rail-btn:not([hidden])'))expect(el,rail,rail);
   expect(q('[data-primary-mode]'),primary,primary,icons-2);
-  for(const container of side.querySelectorAll('[class*="_logoRow_"], [class*="_sectionHeader_smt0v_"], [class*="_sectionHeader_5ysh_"],[class*="_footArea_"],[class*="_panelList_"]')){
+  for(const container of side.querySelectorAll('[class*="_logoRow_"], [class*="_sectionHeader_smt0v_"], [class*="_sectionHeader_5ysh_"], [class*="_sectionHeader_9fvwg_"],[class*="_footArea_"],[class*="_panelList_"]')){
     const seen=[];
     for(const btn of container.querySelectorAll("button")){
       const rect=btn.getBoundingClientRect();
@@ -76,28 +76,30 @@ try{
       const r=el.getBoundingClientRect();
       return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     };
-    return (labels.length===4&&labels.every(t=>t.offsetWidth>0&&t.scrollWidth<=t.clientWidth+1)&&foot.length===4&&foot.every(hit))||
+    return ((labels.length===4||labels.length===5)&&labels.every(t=>t.offsetWidth>0&&t.scrollWidth<=t.clientWidth+1)&&(foot.length===4||foot.length===5)&&foot.every(hit))||
       {labels:labels.map(t=>[t.scrollWidth,t.clientWidth]),foot:foot.map(el=>[el.ariaLabel,hit(el)])};
   });
-  await p.evaluate(()=>{
+  const addedFifth=await p.evaluate(()=>{
     const panel=q('[class*="_panelList_"]');
+    if(panel.querySelectorAll("button").length>=5)return false;
     const shortcut=panel.querySelector("button").cloneNode(true);
     shortcut.setAttribute("aria-label","更多");
     panel.append(shortcut);
+    return true;
   });
   await check(p,"最窄分栏可放五个入口，不重叠或换行",()=>{
     const buttons=[...document.querySelectorAll('[class*="_panelList_"] button')];
     const rects=buttons.map(el=>el.getBoundingClientRect());
     const labels=buttons.map(el=>el.querySelector('[class*="_panelTitle_"]'));
     return rects.length===5&&rects.every(r=>r.width>=36&&r.y===rects[0].y&&r.right<220)&&
-      labels.every(el=>el.offsetWidth&&el.clientHeight>=14&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)||rects;
+      labels.every(el=>el.offsetWidth&&el.clientHeight>=13&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)||rects;
   });
-  await p.evaluate(()=>q('[class*="_panelList_"]').lastElementChild.remove());
+  if(addedFifth)await p.evaluate(()=>q('[class*="_panelList_"]').lastElementChild.remove());
   await p.setViewportSize({width:850,height:235});
   await fitTouchWindow(p);
   await check(p,"235px 高 · 侧栏可滚动到工作区和设置，没有被截断",()=>{
     const side=q('[data-cx-region="sidebar"]');
-    const list=side.querySelector('[class*="_list_smt0v_"], [class*="_list_5ysh_"]');
+    const list=side.querySelector('[class*="_list_smt0v_"], [class*="_list_5ysh_"], [class*="_list_9fvwg_"]');
     const newBtn=side.querySelector('[class*="_newSession_"]').getBoundingClientRect();
     const history=side.querySelector("[data-history-navigation]").getBoundingClientRect();
     side.scrollTop=side.scrollHeight;
@@ -110,7 +112,7 @@ try{
   await p.setViewportSize({width:850,height:600});
   await p.evaluate(()=>configure({compactDensity:"balanced",splitSidebarWidth:304}));
   await frame(p,6);
-  await p.locator('[class*="_searchButton_smt0v_"], [class*="_searchButton_5ysh_"]').first().tap({timeout:3000});
+  await p.locator('[class*="_searchButton_smt0v_"], [class*="_searchButton_5ysh_"], [class*="_searchButton_9fvwg_"]').first().tap({timeout:3000});
   await p.waitForTimeout(360);
   await check(p,"放大搜索按钮后，轻触打开并聚焦宿主搜索框",()=>{
     const input=document.activeElement, r=input.getBoundingClientRect();
@@ -129,7 +131,7 @@ try{
     const slot=document.createElement("div");
     slot.className="_toBottomSlot_ls7nf_403";
     slot.innerHTML='<button class="_toBottom_ls7nf_403" aria-label="回到底部"></button>';
-    if(q('[data-composer-variant]').className.includes("_q7834_")){
+    if(q('[data-composer-variant]').className.includes("_q7834_")||q('[data-composer-variant]').className.includes("_ayb7y_")){
       slot.className="_toBottomSlot_w9rso_349";
       slot.firstChild.className="_toBottom_w9rso_349";
     }else if(q('[data-composer-variant]').className.includes("_3dbeb_")){
@@ -160,7 +162,7 @@ try{
     const controls=q('[class*="_standardControls_"]');
     const label=document.createElement("button");
     label.textContent="模型与推理强度";
-    label.className="_trigger_otu94_10";
+    label.className="_trigger_l6n4n_10";
     controls.append(label);
   });
   await check(outer,"窄屏多工具横向滚动，发送键固定且标签保持单行",()=>{
@@ -169,7 +171,7 @@ try{
     wrap.scrollLeft=wrap.scrollWidth;
     return wrap.scrollLeft>0&&send.getBoundingClientRect().left===left&&
       q('[data-composer-toolbar]').offsetHeight===40&&
-      getComputedStyle(q('[class*="_trigger_otu94_"]')).whiteSpace==="nowrap"||[wrap.scrollLeft,left,wrap.scrollWidth];
+      getComputedStyle(q('[class*="_trigger_l6n4n_"]')).whiteSpace==="nowrap"||[wrap.scrollLeft,left,wrap.scrollWidth];
   });
   await outer.close();
   console.log(total,"control checks passed");

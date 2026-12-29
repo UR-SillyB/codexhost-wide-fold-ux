@@ -39,7 +39,7 @@ const DSH_ACCENT_IDS = DSH_ACCENTS.map(a => a.id);
 const BROWSER_CHROME_PX = 110;
 const SWIPE_TRIGGER_PX = 48;
 const DRAG_H_SLOP = 5;
-const RIGHT_OPEN_H_SLOP = 8;
+const RIGHT_OPEN_H_SLOP = 10;
 const DRAG_V_SLOP = 12;
 const FLING_VELOCITY = 0.24; // CSS pixels/ms, measured over the last movement only
 const FLING_MIN_PX = 24;     // Prevent tiny tap-jitter from triggering a fling
@@ -654,7 +654,7 @@ export function activate(api) {
       return;
     }
     const menu = doc.querySelector('body > [class*="_menu_"] [class*="_thinkingPanel_"]')
-      ?.closest('body > [class*="_menu_"]') ?? doc.querySelector('body > [class*="_menu_otu94_"]');
+      ?.closest('body > [class*="_menu_"]') ?? doc.querySelector('body > :is([class*="_menu_otu94_"],[class*="_menu_l6n4n_"])');
     if (!menu) {
       clearModelMenuPlacement();
       return;
@@ -666,7 +666,7 @@ export function activate(api) {
 
     const { vvh, safeTop, safeBottom, safeLeft, safeRight, availW } = computeSafeMenuBounds();
     const cardRect = doc.querySelector("[data-composer-card]")?.getBoundingClientRect();
-    const trigRect = doc.querySelector('[data-composer-toolbar] button[class*="_trigger_otu94_"]')?.getBoundingClientRect();
+    const trigRect = doc.querySelector('[data-composer-toolbar] button:is([class*="_trigger_otu94_"],[class*="_trigger_l6n4n_"])')?.getBoundingClientRect();
     const anchorTop = clamp(cardRect?.top ?? trigRect?.top ?? safeBottom, safeTop, safeBottom);
     const anchorBottom = clamp(cardRect?.bottom ?? trigRect?.bottom ?? safeBottom, safeTop, safeBottom);
     const spaceAbove = Math.max(0, Math.floor(anchorTop - safeTop - 6));
@@ -1603,7 +1603,7 @@ export function activate(api) {
   // In a phone preview the native mode control would say "Exit full
   // screen". Supply a local, reversible size action in its own toolbar slot.
   let sizeMount = null;
-  function syncToolSizeButton(open = currentState.rightbarOpen) {
+  function syncToolSizeButton(open = currentState.rightbarOpen && nativeRightOpen()) {
     const active = currentState.overlayRightbar && open && settings.edgeSwipeDrawer;
     const bar = active && rightPanel()?.querySelector("[data-dockkit-strip-chrome]");
     if (sizeMount && (!bar || sizeMount.container.parentElement !== bar)) {
@@ -3645,7 +3645,7 @@ export function activate(api) {
 
   /* ---- Unified full-screen horizontal swipe coordination ---- */
   const SWIPE_EXCLUDE =
-    'input, textarea, select, [data-input-scroll], [data-composer-input], [data-toolbar-scroll], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="listbox"], [role="tablist"], [data-ui-card], [data-ui-card-wrapper], [data-summary-island-action], [data-menu-material], [data-bottom-sheet], canvas, iframe, video, [data-sidebar-terminal], [data-dockkit-host="float"], [data-dockkit-divider], [data-dockkit-strip-tabs], [data-trigger-menu], [role="menu"], .wfu-quota-popover, [class*="_menu_otu94_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"], [class*="_portal_118aq_"]';
+    'input, textarea, select, [data-input-scroll], [data-composer-input], [data-toolbar-scroll], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="listbox"], [role="tablist"], [data-ui-card], [data-ui-card-wrapper], [data-summary-island-action], [data-menu-material], [data-bottom-sheet], canvas, iframe, video, [data-sidebar-terminal], [data-dockkit-host="float"], [data-dockkit-divider], [data-dockkit-strip-tabs], [data-trigger-menu], [role="menu"], .wfu-quota-popover, [class*="_menu_otu94_"], [class*="_menu_l6n4n_"], [class*="_portal_gt49w_"], [class*="_portal_1o6ec_"], [class*="_portal_118aq_"]';
 
   function hasHorizontalScroller(target, stopAt, dx = 0) {
     let el = target instanceof Element ? target : null;
@@ -3933,7 +3933,10 @@ export function activate(api) {
         if (open) {
           if (!glide.closeSent) {
             glide.closeSent = true;
-            if (d.side === "right") setNativeRightOpen(false);
+            if (d.side === "right") {
+              setNativeRightOpen(false);
+              syncToolSizeButton(false);
+            }
             else closeExpandedDesktopSidebar();
           }
           pendingRevertClose = { side: d.side, until: win.performance.now() + 500, closeSent: true };
@@ -3981,7 +3984,10 @@ export function activate(api) {
       if (!d.expandStep && !target && overlayOpen(d.side)) {
         if (!glide.closeSent) {
           glide.closeSent = true;
-          if (d.side === "right") setNativeRightOpen(false);
+          if (d.side === "right") {
+            setNativeRightOpen(false);
+            syncToolSizeButton(false);
+          }
           else closeExpandedDesktopSidebar();
         }
         // Keep the last animation frame until React commits the collapsed flag.

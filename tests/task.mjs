@@ -40,7 +40,7 @@ try {
       row.setAttribute("aria-current","page");
       row.dataset.rowKey="session:a";
       row.innerHTML='<span data-session-title>折叠屏布局优化</span><span data-session-status="warning"><span class="_visuallyHidden_session">等待用户审批</span><span aria-hidden="true">待审批</span></span>';
-      q('[class*="_list_smt0v_"], [class*="_list_5ysh_"]').prepend(row);
+      q('[class*="_list_smt0v_"], [class*="_list_5ysh_"], [class*="_list_9fvwg_"]').prepend(row);
     });
     await verify("warning","折叠屏布局优化","待审批");
     await p.evaluate(()=>q("#active [aria-hidden]").firstChild.data="待回答");
@@ -82,7 +82,7 @@ try {
       }
       return [labels.length,buttons.length,failures];
     });
-    assert.deepEqual(controls,[6,4,[]]);
+    assert.deepEqual(controls,[7,5,[]]);
     console.log("✓",width,"px · 设备长名称和邮箱完整换行，底部四键可点击");
     await p.evaluate(()=>sessionChanged({id:"blank",title:"新会话",isBlank:true,running:false}));
     await frame(p,3);
