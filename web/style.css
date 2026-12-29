@@ -3590,50 +3590,6 @@
 :root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-fill.wfu-tone-warn { background: var(--wfu-warn); }
 :root[data-cx-ext-wide-fold-ux-mist-glass] .wfu-qp-fill.wfu-tone-critical { background: var(--wfu-critical); }
 
-/* Quick accent switcher strip (optional insertion by index.mjs) */
-.wfu-accent-strip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--wfu-glass-pill, rgba(255, 255, 255, 0.70));
-  box-shadow: inset 0 0 0 0.5px var(--wfu-hairline-mist, rgba(11, 21, 45, 0.08));
-  width: fit-content;
-}
-.wfu-accent-dot {
-  --wfu-dot-c: #4B67B4;
-  position: relative;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--wfu-dot-c);
-  box-shadow: inset 0 0 0 0.5px rgba(11, 21, 45, 0.14);
-  cursor: pointer;
-  flex: none;
-  transition: transform 120ms var(--wfu-ease, ease);
-}
-.wfu-accent-dot:active { transform: scale(0.92); }
-.wfu-accent-dot:is([data-accent="mist"], .wfu-accent-mist) { --wfu-dot-c: #4B67B4; }
-.wfu-accent-dot:is([data-accent="daiqing"], .wfu-accent-daiqing) { --wfu-dot-c: #236185; }
-.wfu-accent-dot:is([data-accent="dusk"], .wfu-accent-dusk) { --wfu-dot-c: #726291; }
-.wfu-accent-dot:is([data-accent="turquoise"], .wfu-accent-turquoise) { --wfu-dot-c: #34766F; }
-.wfu-accent-dot:is([data-accent="amber"], .wfu-accent-amber) { --wfu-dot-c: #8D6636; }
-.wfu-accent-dot:is([data-accent="graphite"], .wfu-accent-graphite) { --wfu-dot-c: #2C2E32; }
-.wfu-accent-dot:is(.wfu-accent-active, .is-active, [aria-pressed="true"], [data-active="true"]) {
-  box-shadow: 0 0 0 2px var(--wfu-glass-chrome, #fff), 0 0 0 3.5px var(--wfu-dot-c);
-}
-:root[data-cx-ext-wide-fold-ux-accent-mist] .wfu-accent-dot[data-accent="mist"],
-:root[data-cx-ext-wide-fold-ux-accent-daiqing] .wfu-accent-dot[data-accent="daiqing"],
-:root[data-cx-ext-wide-fold-ux-accent-dusk] .wfu-accent-dot[data-accent="dusk"],
-:root[data-cx-ext-wide-fold-ux-accent-turquoise] .wfu-accent-dot[data-accent="turquoise"],
-:root[data-cx-ext-wide-fold-ux-accent-amber] .wfu-accent-dot[data-accent="amber"],
-:root[data-cx-ext-wide-fold-ux-accent-graphite] .wfu-accent-dot[data-accent="graphite"] {
-  box-shadow: 0 0 0 2px var(--wfu-glass-chrome, #fff), 0 0 0 3.5px var(--wfu-dot-c);
-}
-
 /* ---------- 15G. Mist-Fade Topbar (zero text bleed!) & DshGlassPill session tabs ---------- */
 :root[data-cx-ext-wide-fold-ux-mist-glass] [data-cx-region="topbar"] {
   background: var(--wfu-topbar-fade) !important;

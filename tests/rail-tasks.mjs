@@ -235,6 +235,127 @@ try {
     });
     console.log("✓", width, "px · Duo 侧轨最近任务与标签页（缓存及实时顶栏标签条）1:1 严格一致");
 
+    // 7b. Regression (v1.1.6): liveTabs and mounted sidebar domRows take precedence over stale
+    //     threadTreeSnapshot ("running") and activeSession.running (true).
+    //     Scenario A: liveTabs shows done / idle while threadTreeSnapshot & activeSession.running are still running.
+    await p.evaluate(() => {
+      const now = Date.now();
+      const topbar = q('[data-cx-region="topbar"]');
+      if (topbar) {
+        const nav = document.createElement("nav");
+        nav.id = "mock-tabs-stale";
+        nav.className = "_shortcuts_test";
+        nav.innerHTML =
+          '<div class="_shortcut_test" data-active="true"><button class="_select_test" aria-current="page" title="完成任务" aria-label="完成任务 · stale-a · 已完成"><span class="_title_test">完成任务</span><span class="_activity_test" title="已完成"><span data-state="done"></span></span></button></div>' +
+          '<div class="_shortcut_test"><button class="_select_test" title="空闲任务" aria-label="空闲任务 · stale-b"><span class="_title_test">空闲任务</span></button></div>';
+        topbar.append(nav);
+      }
+      sessionChanged({id: "stale-a", title: "完成任务", running: true});
+      threadTreeChanged({
+        revision: 10,
+        parents: {},
+        nodes: {
+          "stale-a": { harnessId: "codex", title: "完成任务", status: "running", archived: false, updatedAtMs: now - 1000 },
+          "stale-b": { harnessId: "claude", title: "空闲任务", status: "running", archived: false, updatedAtMs: now - 2000 },
+        },
+        truncated: false,
+      });
+    });
+    await frame(p, 4);
+    const scenarioA = await readItems();
+    assert.deepEqual(scenarioA.map(i => [i.id, i.ring, i.active, i.unreadDone]), [
+      ["stale-a", "completed", true, true],
+      ["stale-b", "idle", false, false],
+    ]);
+    await p.evaluate(() => q("#mock-tabs-stale")?.remove());
+
+    //     Scenario B: no liveTabs, sidebar domRows show done / idle while threadTreeSnapshot & activeSession.running are still running.
+    await p.evaluate(() => {
+      const now = Date.now();
+      localStorage.setItem("codexhost.web.session-tabs.v2:local", JSON.stringify({
+        version: 2,
+        entries: [
+          { sessionId: "dom-done", lastVisitedAt: now - 2000, target: "dom-done" },
+          { sessionId: "dom-idle", lastVisitedAt: now - 1000, target: "dom-idle" },
+        ],
+      }));
+      const list = q('[class*="_list_smt0v_"], [class*="_list_5ysh_"], [class*="_list_9fvwg_"]') || q('[data-cx-region="sidebar"]');
+      list.querySelectorAll("[data-row-key]").forEach(el => el.remove());
+      const mkRow = (rk, title, html, extra = {}) => {
+        const row = document.createElement("div");
+        row.dataset.rowKey = rk;
+        if (extra.current) row.setAttribute("aria-current", "page");
+        row.innerHTML = `<span data-session-title>${title}</span>${html}`;
+        list.append(row);
+      };
+      mkRow("recent:dom-done", "侧栏已完成", '<span class="_time_abc" data-session-status="done"></span>', {current: true});
+      mkRow("recent:dom-idle", "侧栏空闲", '<span class="_time_abc">3分钟</span>');
+      sessionChanged({id: "dom-done", title: "侧栏已完成", running: true});
+      threadTreeChanged({
+        revision: 11,
+        parents: {},
+        nodes: {
+          "dom-done": { harnessId: "codex", title: "侧栏已完成", status: "running", archived: false, updatedAtMs: now - 1000 },
+          "dom-idle": { harnessId: "claude", title: "侧栏空闲", status: "running", archived: false, updatedAtMs: now - 2000 },
+        },
+        truncated: false,
+      });
+    });
+    await frame(p, 4);
+    const scenarioB = await readItems();
+    assert.deepEqual(scenarioB.map(i => [i.id, i.ring, i.active, i.unreadDone]), [
+      ["dom-done", "completed", true, true],
+      ["dom-idle", "idle", false, false],
+    ]);
+    assert.equal(await p.evaluate(() => q('[data-rail-action="sidebar"]')?.dataset.taskState), "done");
+
+    //     Scenario C: mounted parent row is idle (no data-session-status); delegated child "waiting"
+    //     MUST still roll up as "pending", while a sibling parent with only stale "running" child/node stays "completed".
+    await p.evaluate(() => {
+      const now = Date.now();
+      localStorage.setItem("codexhost.web.session-tabs.v2:local", JSON.stringify({
+        version: 2,
+        entries: [
+          { sessionId: "parent-wait", lastVisitedAt: now - 2000, target: "parent-wait" },
+          { sessionId: "parent-stale-run", lastVisitedAt: now - 1000, target: "parent-stale-run" },
+        ],
+      }));
+      const list = q('[class*="_list_smt0v_"], [class*="_list_5ysh_"], [class*="_list_9fvwg_"]') || q('[data-cx-region="sidebar"]');
+      list.querySelectorAll("[data-row-key]").forEach(el => el.remove());
+      const mkRow = (rk, title, html, extra = {}) => {
+        const row = document.createElement("div");
+        row.dataset.rowKey = rk;
+        if (extra.current) row.setAttribute("aria-current", "page");
+        row.innerHTML = `<span data-session-title>${title}</span>${html}`;
+        list.append(row);
+      };
+      mkRow("recent:parent-wait", "父任务有待审子会话", '<span class="_time_abc">2分钟</span>');
+      mkRow("recent:parent-stale-run", "父任务仅子会话滞后运行", '<span class="_time_abc" data-session-status="done"></span>', {current: true});
+      sessionChanged({id: "parent-stale-run", title: "父任务仅子会话滞后运行", running: true});
+      threadTreeChanged({
+        revision: 12,
+        parents: {
+          "child-wait": "parent-wait",
+          "child-stale-run": "parent-stale-run",
+        },
+        nodes: {
+          "parent-wait": { harnessId: "codex", title: "父任务有待审子会话", status: "idle", archived: false, updatedAtMs: now - 2000 },
+          "child-wait": { harnessId: "claude", title: "待审子会话", status: "waiting", archived: false, updatedAtMs: now - 1000 },
+          "parent-stale-run": { harnessId: "codex", title: "父任务仅子会话滞后运行", status: "running", archived: false, updatedAtMs: now - 1500 },
+          "child-stale-run": { harnessId: "claude", title: "滞后运行子会话", status: "running", archived: false, updatedAtMs: now - 500 },
+        },
+        truncated: false,
+      });
+    });
+    await frame(p, 4);
+    const scenarioC = await readItems();
+    assert.deepEqual(scenarioC.map(i => [i.id, i.ring, i.active, i.unreadDone]), [
+      ["parent-wait", "pending", false, false],
+      ["parent-stale-run", "completed", true, true],
+    ]);
+    await p.evaluate(() => localStorage.removeItem("codexhost.web.session-tabs.v2:local"));
+    console.log("✓", width, "px · 实时标签条/已挂载侧栏行不被滞后 running 覆盖，且委派子会话 waiting 仍上卷为 pending");
+
     // 8. At 235px keyboard height, task rings yield cleanly.
     await p.setViewportSize({width, height: 235});
     await frame(p, 4);

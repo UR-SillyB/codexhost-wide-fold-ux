@@ -1302,57 +1302,6 @@ export function activate(api) {
     }
   }
 
-  function buildAccentStrip(zh) {
-    const strip = doc.createElement("div");
-    strip.className = "wfu-accent-strip";
-    strip.setAttribute("role", "group");
-    strip.setAttribute("aria-label", zh ? "雾蓝玻璃配色预设" : "Mist Glass accent preset");
-    strip.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);";
-
-    const lbl = doc.createElement("span");
-    lbl.className = "wfu-accent-strip-lbl";
-    lbl.textContent = zh ? "配色" : "Accent";
-    lbl.style.cssText = "font-size:11px;opacity:0.68;white-space:nowrap;";
-
-    const dots = doc.createElement("div");
-    dots.className = "wfu-accent-dots";
-    dots.style.cssText = "display:flex;align-items:center;gap:7px;";
-
-    for (const accent of DSH_ACCENTS) {
-      const selected = settings.mistGlassTheme && settings.themeAccent === accent.id;
-      const dot = doc.createElement("button");
-      dot.type = "button";
-      dot.className = selected ? "wfu-accent-dot is-active" : "wfu-accent-dot";
-      dot.dataset.accent = accent.id;
-      dot.setAttribute("aria-pressed", String(selected));
-      dot.setAttribute("aria-label", zh ? `${accent.labelZh}（${accent.labelEn}）` : accent.labelEn);
-      dot.title = zh ? accent.labelZh : accent.labelEn;
-      dot.style.cssText =
-        `width:16px;height:16px;padding:0;border-radius:999px;cursor:pointer;` +
-        `border:${selected ? "2px solid currentColor" : "1.5px solid rgba(255,255,255,0.45)"};` +
-        `background:${accent.hex};` +
-        `box-shadow:${selected ? `0 0 0 2px color-mix(in srgb,${accent.hex} 38%,transparent)` : "none"};` +
-        `transition:transform 120ms ease,box-shadow 120ms ease;`;
-      dot.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const next = { ...settings, themeAccent: accent.id, mistGlassTheme: true };
-        settings.themeAccent = accent.id;
-        settings.mistGlassTheme = true;
-        if (typeof api.storage?.set === "function") {
-          void Promise.resolve(api.storage.set(next)).catch(() => { /* Keep local state if host rejects. */ });
-        }
-        update();
-        if (quotaPopoverOpen) renderQuotaPopover();
-        if (statsPopoverOpen) renderStatsPopover();
-      });
-      dots.append(dot);
-    }
-
-    strip.append(lbl, dots);
-    return strip;
-  }
-
   function renderQuotaPopover() {
     if (!quotaPopoverOpen || !bodyMount?.container) {
       if (quotaPopoverEl) {
@@ -1883,7 +1832,7 @@ export function activate(api) {
     if (taskRaf || signal.aborted || !currentState.active) return;
     const relevant = records.some(r => {
       if (r.type === "attributes") return true;
-      if (r.target.parentElement?.closest(anyTaskRow) || r.target.matches?.(anyTaskRow)) return true;
+      if (r.target.closest?.(anyTaskRow) || r.target.parentElement?.closest(anyTaskRow)) return true;
       if (r.type === "characterData") return false;
       return [...r.addedNodes, ...r.removedNodes].some(n =>
         n === taskMount?.container || n.nodeType === 1 && (n.matches(anyTaskRow) || n.querySelector(anyTaskRow)));
@@ -2225,6 +2174,7 @@ export function activate(api) {
       return Boolean(dom?.active);
     };
 
+    const childPending = new Set();
     if (nodes) {
       const rollup = new Map();
       const childUpdated = new Map();
@@ -2233,6 +2183,7 @@ export function activate(api) {
         const rootId = rootOf(id);
         const r = mapTreeToRing(node.status);
         rollup.set(rootId, rollup.has(rootId) ? mergeRing(rollup.get(rootId), r) : r);
+        if (id !== rootId && node.status === "waiting") childPending.add(rootId);
         const ts = Number(node.updatedAtMs) || 0;
         if (ts > (childUpdated.get(rootId) || 0)) childUpdated.set(rootId, ts);
       }
@@ -2243,8 +2194,8 @@ export function activate(api) {
         const dom = domRows.get(id);
         const title = dom?.title || node.title?.trim() || "";
         if (node.status === "unknown" && !title && !dom) continue;
-        let ring = rollup.get(id) ?? mapTreeToRing(node.status);
-        if (dom?.nativeState) ring = mergeRing(ring, mapNativeToRing(dom.nativeState));
+        let ring = dom ? mapNativeToRing(dom.nativeState) : (rollup.get(id) ?? mapTreeToRing(node.status));
+        if (dom && childPending.has(id)) ring = mergeRing(ring, "pending");
         const harnessId = node.harnessId || dom?.harnessId || "codex";
         const treeUpdatedAtMs = Math.max(Number(node.updatedAtMs) || 0, childUpdated.get(id) || 0);
         entries.set(id, {
@@ -2266,10 +2217,11 @@ export function activate(api) {
     }
 
     for (const [id, dom] of domRows) {
-      const ring = mapNativeToRing(dom.nativeState);
+      let ring = mapNativeToRing(dom.nativeState);
+      if (childPending.has(id)) ring = mergeRing(ring, "pending");
       const existing = entries.get(id);
       if (existing) {
-        existing.ring = mergeRing(existing.ring, ring);
+        existing.ring = ring;
         if (dom.title) existing.title = dom.title;
         if (dom.compactLabel) existing.statusText = dom.compactLabel;
         if (dom.imgSrc && !existing.imgSrc) existing.imgSrc = dom.imgSrc;
@@ -2301,10 +2253,14 @@ export function activate(api) {
     if (activeId) {
       const targetId = activeRootId || activeId;
       const existing = entries.get(targetId);
-      const activeRing = activeSession.running ? "running" : "idle";
+      const domForActive = domRows.get(targetId) || domRows.get(activeId);
+      let activeRing = domForActive
+        ? mapNativeToRing(domForActive.nativeState)
+        : (activeSession.running ? "running" : "idle");
+      if (domForActive && childPending.has(targetId)) activeRing = mergeRing(activeRing, "pending");
       if (existing) {
         existing.active = true;
-        existing.ring = mergeRing(existing.ring, activeRing);
+        existing.ring = domForActive ? activeRing : mergeRing(existing.ring, activeRing);
         if (targetId === activeId && activeSession.title?.trim()) existing.title = activeSession.title.trim();
       } else {
         if (!fallbackTaskTs.has(targetId)) fallbackTaskTs.set(targetId, Date.now());
@@ -2388,10 +2344,24 @@ export function activate(api) {
         const active = typeof tab.active === "boolean"
           ? tab.active || (activeId !== null && (id === activeId || id === activeRootId))
           : isTaskActive(id, dom);
-        let ring = tab.ring || "idle";
-        if (existing) ring = mergeRing(ring, existing.ring);
-        if (dom?.nativeState) ring = mergeRing(ring, mapNativeToRing(dom.nativeState));
-        if (active && activeSession?.running) ring = mergeRing(ring, "running");
+        let ring;
+        if (liveTabs !== null) {
+          // liveTabs and domRows reflect live cS() / useSessionStatus; never let stale
+          // threadTreeSnapshot running or activeSession.running overwrite them.
+          // Host cS() does not roll up delegated child "waiting", so preserve childPending.
+          ring = tab.ring || "idle";
+          if (dom) ring = mergeRing(ring, mapNativeToRing(dom.nativeState));
+          if (childPending.has(id)) ring = mergeRing(ring, "pending");
+        } else if (dom) {
+          // Mounted sidebar row is authoritative; never let stale tree/session running win,
+          // while still rolling up delegated child "waiting".
+          ring = mapNativeToRing(dom.nativeState);
+          if (childPending.has(id)) ring = mergeRing(ring, "pending");
+        } else {
+          ring = tab.ring || "idle";
+          if (existing) ring = mergeRing(ring, existing.ring);
+          if (active && activeSession?.running) ring = mergeRing(ring, "running");
+        }
         const title =
           tab.title ||
           dom?.title ||
@@ -2601,8 +2571,9 @@ export function activate(api) {
       || (zh ? "未命名任务" : "Untitled task")) : "";
     const indicator = matched?.querySelector(taskStatus);
     const nativeState = indicator?.dataset.sessionStatus;
-    const state = nativeState === "warning" ? "warning" :
-      session?.running || nativeState === "ongoing" ? "ongoing" : nativeState === "done" ? "done" : "idle";
+    const state = matched
+      ? (nativeState === "warning" ? "warning" : nativeState === "ongoing" ? "ongoing" : nativeState === "done" ? "done" : "idle")
+      : (session?.running ? "ongoing" : "idle");
     const labels = zh
       ? { ongoing:"进行中", warning:"待处理", done:"已完成", idle:"空闲" }
       : { ongoing:"Running", warning:"Waiting", done:"Done", idle:"Idle" };
@@ -2894,7 +2865,7 @@ export function activate(api) {
       list.append(grid);
     }
 
-    statsPopoverEl.append(header, list, buildAccentStrip(zh));
+    statsPopoverEl.append(header, list);
   }
 
   function renderStats() {

@@ -83,6 +83,7 @@ try {
       const title = pop?.querySelector(".wfu-sp-title")?.getBoundingClientRect();
       const badge = pop?.querySelector(".wfu-qp-plan")?.getBoundingClientRect();
       return pop ? {
+        noAccentStrip: pop.querySelector(".wfu-accent-strip") === null,
         badgeSingleLine: Boolean(badge && badge.height <= 24 && badge.width >= 42),
         badgeAligned: Boolean(head && title && badge &&
           badge.right <= head.right + 1 &&
@@ -90,7 +91,7 @@ try {
           Math.abs((badge.top + badge.bottom) / 2 - (title.top + title.bottom) / 2) <= 3),
       } : null;
     });
-    assert.deepEqual(popCheck, { badgeSingleLine: true, badgeAligned: true });
+    assert.deepEqual(popCheck, { noAccentStrip: true, badgeSingleLine: true, badgeAligned: true });
     const base=[["context","上下文","45%"],["rate","速度","45 tok/s"],["cache","缓存命中","84%"],["cost","费用","$0.03"],["quota","剩余额度","72%"],["extra-review","审阅","12m"]];
     assert.deepEqual(await popValues(), base);
     console.log("✓",width,"px · Duo 侧轨上下文图标无蓝点、位于用量下/截图上，浮层实时统计对齐且左侧栏无冗余卡片");

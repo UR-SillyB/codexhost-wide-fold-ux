@@ -28,7 +28,7 @@
 
 ### 0. DSH 雾蓝玻璃视觉与 6 套低饱和配色（v1.1.0 新增）
 - **Mist Glass 毛玻璃视觉体系**：默认启用与原生 App 对齐的雾蓝玻璃视觉（支持浅色雾蓝 / 深色深海岩灰自动跟随宿主主题），涵盖 48 px Duo 侧轨、Mist 渐隐顶栏与悬浮胶囊、重设计的侧边栏（胶囊主机筛选栏、大圆角新建会话、雾蓝选中态、底部悬浮主机卡）以及同心圆角悬浮输入区，也可在插件设置中一键开关。
-- **6 套护眼 OKLCH 配色预设**：内置 **雾蓝（Mist）**、**黛青（Daiqing）**、**暮紫（Dusk）**、**松石（Turquoise）**、**琥珀（Amber）**、**石墨（Graphite）**，既可在设置页切换，也能在 Duo 侧轨统计浮层底部一键秒切。
+- **6 套护眼 OKLCH 配色预设**：内置 **雾蓝（Mist）**、**黛青（Daiqing）**、**暮紫（Dusk）**、**松石（Turquoise）**、**琥珀（Amber）**、**石墨（Graphite）**，可在设置页切换。
 
 ### 1. 48 px Duo 侧边操作轨（支持左 / 右换边）
 - **顶部导航**：侧边栏开关 + 顶栏展开/收起开关（默认展开，且状态持久保存，切换任务不重置）。
@@ -88,7 +88,7 @@ npm test
 
 **Wide Fold UX v1.1** (`wide-fold-ux`) is a frontend-only CodexHost Web extension built for wide-foldable phones and touch tablets, featuring the **DSH Go Mist Glass** visual theme with **6 low-chroma OKLCH accents** and 120Hz mobile GPU optimizations, tested and tuned on **Xiaomi 18 Fold** across both outer portrait and inner unfolded landscape postures. In `auto` mode it activates only on wide-ratio touch screens and leaves desktop browsers untouched.
 
-- **DSH Mist Glass & 6 Accents**: Optional frosted-glass theme (light Mist / dark Deep-Sea Slate) with 6 curated accents (**Mist**, **Daiqing**, **Dusk**, **Turquoise**, **Amber**, **Graphite**) switchable in settings or directly from the metrics popover.
+- **DSH Mist Glass & 6 Accents**: Optional frosted-glass theme (light Mist / dark Deep-Sea Slate) with 6 curated accents (**Mist**, **Daiqing**, **Dusk**, **Turquoise**, **Amber**, **Graphite**) switchable in settings.
 - **48 px Duo Side Rail (left/right)**: Refined 20×20 vector icons, sidebar & persistent topbar toggle, 1-to-1 session-tab task rings (with tap-to-clear completion reminder dots and subtle active highlight), built-in dual-ring quota orbs, a bottom-section context/speed gauge popover, and mirrored composer actions.
 - **Bidirectional Drawer Swipes & 120Hz Performance**: Full left-half right-swipe support on phones, pre-sized off-screen GPU overlay drawers, light-swipe flash protection, `--dsh-backdrop-override: none` killing 65+ host blur passes, first-frame DOM scan deferral, and `100lvh`-locked Mist canvas (2× faster drawer p99 & 50% lower GPU cost than vanilla WebView on Xiaomi 18 Fold).
 - **Foldable Ergonomics & IME Stability**: Crease-aware dual-pane model picker, three touch-target density tiers, centered composer with no phantom right margin, and flicker-free `visualViewport`-pinned settings dialogs while the virtual keyboard is open.
