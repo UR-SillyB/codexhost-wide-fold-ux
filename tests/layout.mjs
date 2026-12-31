@@ -113,7 +113,7 @@ try {
   await p.evaluate(()=>q('[data-rail-action="sidebar"]').click());
   await p.waitForFunction(()=>marked("sidebar-open"));
   await check(p,"宽屏保留 304px 常驻栏，快捷操作填满可用列",()=>{
-    const bar=q('[class*="_sidebarCol_"]').getBoundingClientRect();
+    const bar=q('[class*="_sidebarCol_"], [data-phone-drawer]').getBoundingClientRect();
     const list=q('[class*="_panelList_"]').getBoundingClientRect();
     const buttons=[...document.querySelectorAll('[class*="_panelList_"] button')];
     return bar.width===304 && Math.abs(list.right-buttons.at(-1).getBoundingClientRect().right)<1;

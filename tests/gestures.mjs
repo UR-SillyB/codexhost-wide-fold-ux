@@ -22,7 +22,7 @@ const start = (p,x,dx) => p.evaluate(([x,dx])=>{
   fire("touchmove",x+dx);
 },[x,dx]);
 const end=(p,x,type="touchend")=>p.evaluate(([x,type])=>fire(type,x),[x,type]);
-const pos=p=>p.evaluate(()=>q('[class*="_sidebarCol_"]').getBoundingClientRect().right);
+const pos=p=>p.evaluate(()=>q('[class*="_sidebarCol_"], [data-phone-drawer]').getBoundingClientRect().right);
 const scrim=p=>p.evaluate(()=>Number(getComputedStyle(q('.wfu-sidebar-scrim')).opacity));
 async function addRight(p) {
   // Right tools only exist in a connected conversation, model their native
@@ -104,7 +104,7 @@ try{
   });
   await p.waitForFunction(()=>marked("sidebar-open"));
   const takeover=await p.evaluate(()=>{
-    const panel=q('[class*="_sidebarCol_"]');
+    const panel=q('[class*="_sidebarCol_"], [data-phone-drawer]');
     const x=panel.getBoundingClientRect().right;
     fire('touchstart',220);
     const tapped=panel.getBoundingClientRect().right;
@@ -159,7 +159,7 @@ try{
   ok(await p.evaluate(()=>getComputedStyle(q("[data-layout-center-col]")).transform==="none"),"减少动态效果时不移动聊天背景");
   await end(p,275);
   await settled(p,true);
-  ok(await p.evaluate(()=>q('[class*="_sidebarCol_"]').getAnimations().length===0),"减少动态效果时不继续滑行");
+  ok(await p.evaluate(()=>q('[class*="_sidebarCol_"], [data-phone-drawer]').getAnimations().length===0),"减少动态效果时不继续滑行");
   await p.keyboard.press("Escape");
   await settled(p,false);
   await p.close();
@@ -167,7 +167,7 @@ try{
   await start(wide,60,103);
   await frame(wide);
   const checkSplit=async expected=>wide.evaluate(expected=>{
-    const sidebar=q('[class*="_sidebarCol_"]').getBoundingClientRect();
+    const sidebar=q('[class*="_sidebarCol_"], [data-phone-drawer]').getBoundingClientRect();
     const main=q("[data-layout-center-col]").getBoundingClientRect();
     return [sidebar.right,main.left,main.width,expected];
   },expected);

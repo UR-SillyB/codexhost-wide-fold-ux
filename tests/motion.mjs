@@ -6,7 +6,7 @@ const before=Boolean(process.env.WFU_BASELINE);
 try {
   const p=await setup(b);
   const sample=await p.evaluate(async()=>{
-    const panel=q('[class*="_sidebarCol_"]');
+    const panel=q('[class*="_sidebarCol_"], [data-phone-drawer]');
     const x=()=>panel.getBoundingClientRect().right;
     fire("touchstart",80);
     q("[data-layout-center-col]").dispatchEvent(new PointerEvent("pointermove",{
@@ -42,7 +42,7 @@ try {
   await frame(p,3);
   const closing=await p.evaluate(()=>{
     q('.wfu-sidebar-scrim').click();
-    const anim=q('[class*="_sidebarCol_"]').getAnimations()[0];
+    const anim=q('[class*="_sidebarCol_"], [data-phone-drawer]').getAnimations()[0];
     return anim?.effect.getTiming().duration;
   });
   console.log("close duration",closing);

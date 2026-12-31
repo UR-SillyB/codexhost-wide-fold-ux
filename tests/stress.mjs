@@ -67,7 +67,7 @@ try {
     const state=async open=>side==="left"?awaitLeft(open):settled(p,Number(open));
     await p.evaluate(({selector,x,end,side})=>{
       fire("touchstart",x,190,selector);fire("touchmove",end,190,selector);fire("touchend",end,190,selector);
-      const panel=q(side==="left"?'[class*="_sidebarCol_"]':'[data-rightbar-col]');
+      const panel=q(side==="left"?'[class*="_sidebarCol_"], [data-phone-drawer]':'[data-rightbar-col]');
       panel.getAnimations().forEach(a=>a.cancel());
     },{selector,x,end,side});
     await state(true);
@@ -75,7 +75,7 @@ try {
       fire("touchstart",side==="left"?302:460);
       fire("touchmove",side==="left"?94:681);
       fire("touchend",side==="left"?94:681);
-      q(side==="left"?'[class*="_sidebarCol_"]':'[data-rightbar-col]').getAnimations().forEach(a=>a.pause());
+      q(side==="left"?'[class*="_sidebarCol_"], [data-phone-drawer]':'[data-rightbar-col]').getAnimations().forEach(a=>a.pause());
     },side);
     await state(false);
     for(const event of ["blur","pagehide","touchcancel","missing"]) {

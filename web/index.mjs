@@ -826,6 +826,11 @@ export function activate(api) {
     const panelX = p => d.sign * d.width * (p - 1);
     const add = (el, frames) => {
       if (!el) return;
+      if (currentState.desktopShell && appEl?.hasAttribute("data-phone") && el.hasAttribute("data-phone-drawer")) {
+        for (const old of el.getAnimations?.() ?? []) {
+          if (old.constructor === win.Animation && !dragAnims.includes(old)) old.cancel();
+        }
+      }
       const anim = el.animate(frames, options);
       dragAnims.push(anim);
       if (paused) anim.pause();
@@ -1489,13 +1494,13 @@ export function activate(api) {
   }
 
   function closeExpandedDesktopSidebar() {
-    if (!appEl || appEl.hasAttribute("data-phone")) return;
+    if (!appEl || currentState.phoneShell) return;
     if (appEl.hasAttribute("data-sidebar-collapsed")) return;
     toggleNativeSidebar();
   }
 
   function openCollapsedDesktopSidebar() {
-    if (!appEl || appEl.hasAttribute("data-phone")) return false;
+    if (!appEl || currentState.phoneShell) return false;
     return !appEl.hasAttribute("data-sidebar-collapsed") || toggleNativeSidebar();
   }
 
@@ -3014,7 +3019,16 @@ export function activate(api) {
     });
   }
 
-  const appObserver = new MutationObserver(() => scheduleUpdate());
+  const appObserver = new MutationObserver(() => {
+    const active = overlayDrag?.locked ? overlayDrag : settling;
+    if (active?.side === "left" && currentState.desktopShell && appEl?.hasAttribute("data-phone")) {
+      const dr = appEl.querySelector("[data-phone-drawer]");
+      for (const old of dr?.getAnimations?.() ?? []) {
+        if (old.constructor === win.Animation && !dragAnims.includes(old)) old.cancel();
+      }
+    }
+    scheduleUpdate();
+  });
   let observedApp = null;
 
   const overlayObserver = new MutationObserver(() => {
@@ -3349,7 +3363,8 @@ export function activate(api) {
     const activating = !currentState.active || appEl !== frame;
     ensureMounts(frame);
 
-    const isPhoneAttr = frame.hasAttribute("data-phone");
+    const hostPhone = frame.hasAttribute("data-phone");
+    const isPhoneAttr = hostPhone && w < 640;
     const desktopShell = !isPhoneAttr;
     let sidebarCollapsed = frame.hasAttribute("data-sidebar-collapsed");
     let sidebarOpen = !sidebarCollapsed;
@@ -3478,6 +3493,12 @@ export function activate(api) {
       moving.openPending = false;
       clearOpenPendingTimer();
     }
+    if (movingSide === "left" && desktopShell && hostPhone) {
+      const dr = frame.querySelector("[data-phone-drawer]");
+      for (const old of dr?.getAnimations?.() ?? []) {
+        if (old.constructor === win.Animation && !dragAnims.includes(old)) old.cancel();
+      }
+    }
     if (movingSide && (rightbarFullscreen ||
         (movingSide === "right" ? !overlayRightbar : moving.phoneBody ? !isPhoneAttr :
           !desktopShell || effectiveSidebarMode !== (moving.split ? "split" : "overlay")) ||
@@ -3515,6 +3536,7 @@ export function activate(api) {
     setMark("respect-fold", settings.respectFoldCrease);
     setMark("desktop-shell", desktopShell);
     setMark("phone-shell", isPhoneAttr);
+    setMark("host-phone", hostPhone);
     setMark("overlay-sidebar", desktopShell && effectiveSidebarMode === "overlay");
     setMark("split-sidebar", desktopShell && effectiveSidebarMode === "split");
     setMark("compact-rail", desktopShell && effectiveSidebarMode === "compact-rail");
@@ -3749,7 +3771,7 @@ export function activate(api) {
       ) {
         return;
       }
-      const sidebar = target.closest('[class*="_sidebarCol_"]');
+      const sidebar = target.closest('[class*="_sidebarCol_"], [data-phone-drawer]');
       if (!sidebar) return;
       if (target.closest('button[aria-haspopup], input, textarea, [class*="_toggle_"]')) return;
       const navHit = target.closest(
@@ -3820,7 +3842,7 @@ export function activate(api) {
   }
 
   function panelFor(side) {
-    return appEl?.querySelector(side === "right" ? "[data-rightbar-col]" : '[class*="_sidebarCol_"]');
+    return appEl?.querySelector(side === "right" ? "[data-rightbar-col]" : '[class*="_sidebarCol_"], [data-phone-drawer]');
   }
 
   function overlayOpen(side) {
@@ -3924,6 +3946,17 @@ export function activate(api) {
                 if (anim.constructor === win.Animation && anim.playState === "running") anim.finish();
               }
             }
+          }
+        }
+        if (d.side === "left" && currentState.desktopShell && appEl?.hasAttribute("data-phone")) {
+          const stage = centerEl?.closest("[data-phone-stage]");
+          if (stage?.dataset.phoneStageActive === "left") {
+            stage.removeAttribute("data-phone-stage-active");
+          }
+          const drawer = appEl.querySelector("[data-phone-drawer]");
+          if (drawer && appEl.hasAttribute("data-sidebar-collapsed")) {
+            drawer.removeAttribute("data-open");
+            drawer.setAttribute("aria-hidden", "true");
           }
         }
       }
@@ -4217,9 +4250,7 @@ export function activate(api) {
 
   const NATIVE_RIGHT_PROTECTED = 'a, button, [role="button"], label, [data-dockkit-strip-tabs]';
 
-  doc.addEventListener(
-    "touchstart",
-    (e) => {
+  function onDocTouchStart(e) {
       fullSwipe = null;
       clearPhoneHandoff();
       suppressClickUntil = 0;
@@ -4323,8 +4354,46 @@ export function activate(api) {
           ...start, drawerOpen, t0:e.timeStamp, maxAbsDy:0,
         };
       }
+  }
+
+  // CodexHost 0.68.x sets data-phone on touch devices below 1024px (xc=1024)
+  // and attaches document-level capture touchstart listeners that read
+  // scrollWidth/clientWidth on every vertical swipe and fight our unfolded
+  // desktopShell drawer/rightbar gestures. On >= 640px unfolded screens,
+  // intercept touchstart at window capture before document capture while
+  // delegating directly to our own handler (native scrolling & taps stay untouched).
+  win.addEventListener(
+    "touchstart",
+    (e) => {
+      if (currentState.active && currentState.desktopShell && appEl?.hasAttribute("data-phone") &&
+          e.target instanceof Element && appEl.contains(e.target)) {
+        onDocTouchStart(e);
+        e.stopPropagation();
+        return;
+      }
+      onDocTouchStart(e);
     },
-    {passive:true, signal},
+    { capture: true, passive: true, signal },
+  );
+
+  // In CodexHost 0.68.x split-sidebar mode over a data-phone DOM, Escape inside
+  // the sidebar search box bubbles to Sb()'s document keydown handler and closes
+  // the persistent split column. The search input's own onKeyDown ignores
+  // defaultPrevented (so search still clears & closes), while Sb() respects it.
+  win.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && !e.isComposing && !e.defaultPrevented &&
+          currentState.active && currentState.desktopShell &&
+          currentState.effectiveSidebarMode === "split" &&
+          appEl?.hasAttribute("data-phone") &&
+          e.target instanceof Element &&
+          e.target.closest("[data-phone-drawer] input")) {
+        e.preventDefault();
+        if (e.target instanceof HTMLElement) e.target.blur();
+      }
+    },
+    { capture: true, signal },
   );
 
   win.addEventListener(

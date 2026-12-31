@@ -14,7 +14,7 @@ try{
   await frame(p,3);
   const before=await sample();
   const result=await p.evaluate(async()=>{
-    const panel=q('[class*="_sidebarCol_"]');
+    const panel=q('[class*="_sidebarCol_"], [data-phone-drawer]');
     const styleNodes=[...document.querySelectorAll("style[data-wide-fold-ux]")];
     const appMarks=()=>document.documentElement.getAttributeNames().filter(n=>n.startsWith('data-cx-ext-wide-fold-ux-')).join("|");
     const marks=appMarks();
